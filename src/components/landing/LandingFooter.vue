@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import QRCode from 'qrcode'
-import { X } from 'lucide-vue-next'
+import { ArrowRight, X } from 'lucide-vue-next'
 import { BRAND } from '@/config/brand'
 import { LEGAL_DOCS } from '@/data/landing'
 import type { LegalDocContent } from '@/types/game'
@@ -13,11 +13,11 @@ const activeDoc = ref<LegalDocContent | null>(null)
 onMounted(async () => {
   try {
     qrDataUrl.value = await QRCode.toDataURL(BRAND.appUrl, {
-      width: 180,
+      width: 190,
       margin: 2,
       color: {
-        dark: '#0C0C0E',
-        light: '#F5F5F7',
+        dark: '#1B1018',
+        light: '#FFFFFF',
       },
       errorCorrectionLevel: 'M',
     })
@@ -32,53 +32,59 @@ function openDoc(key: 'rules' | 'privacy') {
 </script>
 
 <template>
-  <footer class="border-t border-white/[0.08] pb-14 pt-20 sm:pt-24">
-    <div class="mx-auto max-w-5xl px-5 sm:px-8">
-      <!-- Calm final CTA + QR row -->
-      <div class="flex flex-col items-start justify-between gap-10 pb-20 sm:flex-row sm:items-center">
-        <div class="max-w-md">
-          <h2 class="text-2xl font-semibold leading-tight text-ink-primary sm:text-[34px]">
-            Откройте первую стадию до начала вечера
+  <footer class="bg-gradient-to-b from-[#FFE6F0] to-[#FDD6E5] pb-12 pt-20 sm:pt-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <!-- Juicy Finale CTA Card -->
+      <div class="flex flex-col items-center justify-between gap-10 rounded-[32px] bg-white p-8 shadow-berry sm:flex-row sm:p-12">
+        <div class="max-w-lg text-center sm:text-left">
+          <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-berry">
+            Можно начать прямо сейчас
+          </p>
+          <h2 class="mt-3 text-3xl font-extrabold leading-tight text-plum-ink sm:text-[40px]">
+            Одной партии <span class="font-serif-italic font-semibold text-berry">мало</span>
           </h2>
-          <p class="mt-3 text-sm text-ink-secondary">
-            Работает в Telegram и в браузере. Без регистрации.
+          <p class="mt-3 text-base text-plum-secondary">
+            Откройте первую главу заранее, чтобы в нужный момент просто положить телефон на стол.
           </p>
           <a
             :href="appUrl"
-            class="btn-wine mt-7 inline-flex min-h-[50px] items-center justify-center rounded-full px-7 text-sm font-semibold"
+            class="btn-berry mt-7 inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full px-8 text-sm font-bold"
           >
-            Открыть игру в Telegram
+            <span>Начать вечер в Telegram</span>
+            <ArrowRight class="h-4 w-4" />
           </a>
         </div>
 
-        <div v-if="qrDataUrl" class="hidden flex-col items-center gap-2.5 sm:flex">
-          <div class="rounded-2xl bg-[#F5F5F7] p-2.5">
+        <div v-if="qrDataUrl" class="hidden flex-col items-center gap-2 sm:flex">
+          <div class="rounded-3xl border border-blush-border bg-white p-3 shadow-sm">
             <img
               :src="qrDataUrl"
-              :alt="`QR-код для запуска игры ${BRAND.name}`"
-              class="h-[136px] w-[136px] rounded-lg"
+              :alt="`QR-код игры ${BRAND.name}`"
+              class="h-[144px] w-[144px] rounded-xl"
             />
           </div>
-          <span class="text-[11px] text-ink-secondary">
-            Открыть на телефоне
+          <span class="text-[11px] font-semibold text-plum-secondary">
+            Наведи камеру с телефона
           </span>
         </div>
       </div>
 
-      <!-- Minimal bottom line -->
-      <div class="flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-ink-secondary sm:flex-row sm:items-center">
+      <!-- Clean bottom bar -->
+      <div class="mt-10 flex flex-col items-start justify-between gap-4 border-t border-berry/15 pt-7 text-xs text-plum-ink/75 sm:flex-row sm:items-center">
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <span class="font-medium text-ink-primary">{{ BRAND.name }} · {{ BRAND.age }}</span>
-          <button type="button" class="transition-colors hover:text-ink-primary" @click="openDoc('rules')">
+          <span class="font-serif-italic text-base font-semibold text-plum-ink">
+            {{ BRAND.name }} · {{ BRAND.age }}
+          </span>
+          <button type="button" class="hover:text-berry" @click="openDoc('rules')">
             Правила и границы
           </button>
-          <button type="button" class="transition-colors hover:text-ink-primary" @click="openDoc('privacy')">
+          <button type="button" class="hover:text-berry" @click="openDoc('privacy')">
             Конфиденциальность
           </button>
         </div>
 
-        <span class="text-[11px] text-ink-subtle">
-          {{ BRAND.authorCredit }}
+        <span class="text-[11px] text-plum-secondary">
+          {{ BRAND.channelNote }}
         </span>
       </div>
     </div>
@@ -87,37 +93,35 @@ function openDoc(key: 'rules' | 'privacy') {
     <Teleport to="body">
       <div
         v-if="activeDoc"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-plum-night/55 p-4 backdrop-blur-sm"
         role="dialog"
         aria-modal="true"
-        :aria-labelledby="`legal-${activeDoc.id}`"
         @click.self="activeDoc = null"
       >
-        <div class="w-full max-w-md rounded-panel border border-white/10 bg-surface p-7">
+        <div class="w-full max-w-md rounded-[28px] border border-blush-border bg-white p-7 shadow-berry">
           <div class="flex items-start justify-between gap-4">
-            <h3 :id="`legal-${activeDoc.id}`" class="text-lg font-semibold text-ink-primary">
-              {{ activeDoc.title }}
-            </h3>
+            <h3 class="text-lg font-extrabold text-plum-ink">{{ activeDoc.title }}</h3>
             <button
               type="button"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-ink-secondary hover:text-ink-primary"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-blush-border text-plum-secondary hover:text-plum-ink"
               aria-label="Закрыть"
               @click="activeDoc = null"
             >
               <X class="h-4 w-4" />
             </button>
           </div>
-          <ul class="mt-5 space-y-3 text-sm leading-relaxed text-ink-secondary">
-            <li v-for="(line, idx) in activeDoc.paragraphs" :key="idx">
-              {{ line }}
+          <ul class="mt-5 space-y-2.5 text-sm leading-relaxed text-plum-secondary">
+            <li v-for="(line, i) in activeDoc.paragraphs" :key="i" class="flex items-start gap-2">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-berry"></span>
+              <span>{{ line }}</span>
             </li>
           </ul>
           <button
             type="button"
-            class="btn-wine mt-7 inline-flex min-h-[44px] w-full items-center justify-center rounded-full text-sm font-semibold"
+            class="btn-berry mt-7 inline-flex min-h-[46px] w-full items-center justify-center rounded-full text-sm font-bold"
             @click="activeDoc = null"
           >
-            Закрыть
+            Понятно
           </button>
         </div>
       </div>

@@ -1,174 +1,126 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import FlipCard from '@/components/shared/FlipCard.vue'
+import { ref } from 'vue'
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import InteractiveCard from '@/components/shared/InteractiveCard.vue'
 import type { ActiveSide, GameCard } from '@/types/game'
 
-interface Props {
+defineProps<{
   card: GameCard
   activeSide: ActiveSide
-}
-
-const props = defineProps<Props>()
+  canGoPrev: boolean
+}>()
 
 const emit = defineEmits<{
   setSide: [side: ActiveSide]
+  prev: []
   next: []
-  skip: []
   timerComplete: []
   haptic: [style: 'light' | 'medium']
 }>()
 
-const isFlipped = ref(false)
 const dragX = ref(0)
 const isDragging = ref(false)
 let startX = 0
 let startY = 0
-let activePointerId: number | null = null
-let moved = false
-
-watch(
-  () => props.card.id,
-  () => {
-    isFlipped.value = false
-    dragX.value = 0
-  },
-)
+let pointerId: number | null = null
 
 function onPointerDown(e: PointerEvent) {
   if ((e.target as HTMLElement | null)?.closest('button')) return
-  activePointerId = e.pointerId
+  pointerId = e.pointerId
   startX = e.clientX
   startY = e.clientY
-  moved = false
   isDragging.value = true
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (!isDragging.value || e.pointerId !== activePointerId) return
+  if (!isDragging.value || e.pointerId !== pointerId) return
   const dx = e.clientX - startX
   const dy = e.clientY - startY
-  if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-    moved = true
-  }
   if (Math.abs(dx) > Math.abs(dy)) {
-    dragX.value = dx * 0.85
+    dragX.value = dx * 0.75
   }
 }
 
 function onPointerUp(e: PointerEvent) {
-  if (!isDragging.value || e.pointerId !== activePointerId) return
+  if (!isDragging.value || e.pointerId !== pointerId) return
   isDragging.value = false
-  activePointerId = null
-
-  if (dragX.value >= 90) {
+  pointerId = null
+  if (dragX.value <= -85) {
     dragX.value = 0
     emit('haptic', 'medium')
     emit('next')
     return
   }
-  if (dragX.value <= -90) {
+  if (dragX.value >= 85) {
     dragX.value = 0
     emit('haptic', 'light')
-    emit('skip')
+    emit('prev')
     return
   }
   dragX.value = 0
 }
-
-function handleToggleFlip() {
-  if (moved) {
-    moved = false
-    return
-  }
-  isFlipped.value = !isFlipped.value
-  emit('haptic', 'light')
-}
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col justify-between gap-5 px-4 pb-6 pt-5">
-    <!-- Main Card Area (75–80% of available height) -->
-    <div class="relative flex flex-1 flex-col justify-center">
-      <div
-        class="pointer-events-none absolute -top-2 left-2 z-20 rounded-full border border-white/15 bg-surface px-3 py-1 text-[11px] text-ink-secondary transition-opacity"
-        :style="{ opacity: dragX < -28 ? Math.min(1, Math.abs(dragX) / 90) : 0 }"
-      >
-        Пропустить
-      </div>
-      <div
-        class="pointer-events-none absolute -top-2 right-2 z-20 rounded-full bg-wine px-3 py-1 text-[11px] font-medium text-white transition-opacity"
-        :style="{ opacity: dragX > 28 ? Math.min(1, dragX / 90) : 0 }"
-      >
-        Следующая
-      </div>
-
-      <div
-        class="h-full max-h-[540px] min-h-[400px] touch-pan-y"
-        :class="isDragging ? '' : 'transition-transform duration-300 ease-out'"
-        :style="{
-          transform: `translate3d(${dragX}px, 0, 0) rotate(${dragX * 0.03}deg)`,
-        }"
-        @pointerdown="onPointerDown"
-        @pointermove="onPointerMove"
-        @pointerup="onPointerUp"
-        @pointercancel="onPointerUp"
-      >
-        <FlipCard
-          :card="card"
-          :flipped="isFlipped"
-          :cover-mode="false"
-          tall
-          @toggle="handleToggleFlip"
-          @timer-complete="emit('timerComplete')"
-        />
-      </div>
+  <section class="flex flex-1 flex-col justify-between gap-4 bg-gradient-to-b from-blush via-[#FFF2F7] to-blush px-4 pb-5 pt-4">
+    <!-- Swipeable Interactive Card -->
+    <div
+      class="my-auto touch-pan-y"
+      :class="isDragging ? '' : 'transition-transform duration-300 ease-out'"
+      :style="{ transform: `translate3d(${dragX}px, 0, 0) rotate(${dragX * 0.025}deg)` }"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerUp"
+    >
+      <InteractiveCard
+        :card="card"
+        @timer-complete="emit('timerComplete')"
+        @choice-picked="() => emit('haptic', 'light')"
+      />
     </div>
 
-    <!-- Bottom Controls: Role toggle + Skip + Next -->
-    <div class="safe-pb shrink-0 space-y-3">
-      <div
-        class="grid grid-cols-2 rounded-full border border-white/[0.08] bg-surface p-1"
-        role="tablist"
-        aria-label="Чья очередь"
+    <!-- Bottom Thumb Controls (matching video 0 feel) -->
+    <div class="safe-pb flex items-center justify-between gap-3 pt-1">
+      <button
+        type="button"
+        :disabled="!canGoPrev"
+        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-blush-border bg-white text-plum-ink shadow-sm transition-all disabled:opacity-35"
+        aria-label="Предыдущая карта"
+        @click="emit('prev')"
       >
+        <ChevronLeft class="h-5 w-5" />
+      </button>
+
+      <!-- Compact Он / Она toggle -->
+      <div class="grid flex-1 grid-cols-2 rounded-2xl border border-blush-border bg-white p-1 shadow-sm">
         <button
           type="button"
-          role="tab"
-          :aria-selected="activeSide === 'he'"
-          class="min-h-[40px] rounded-full text-xs font-semibold transition-colors"
-          :class="activeSide === 'he' ? 'bg-surface-elevated text-ink-primary' : 'text-ink-secondary'"
+          class="min-h-[38px] rounded-xl text-xs font-bold transition-colors"
+          :class="activeSide === 'he' ? 'bg-him-bg text-him-accent' : 'text-plum-secondary'"
           @click="emit('setSide', 'he')"
         >
           Он
         </button>
         <button
           type="button"
-          role="tab"
-          :aria-selected="activeSide === 'she'"
-          class="min-h-[40px] rounded-full text-xs font-semibold transition-colors"
-          :class="activeSide === 'she' ? 'bg-surface-elevated text-ink-primary' : 'text-ink-secondary'"
+          class="min-h-[38px] rounded-xl text-xs font-bold transition-colors"
+          :class="activeSide === 'she' ? 'bg-her-bg text-berry' : 'text-plum-secondary'"
           @click="emit('setSide', 'she')"
         >
           Она
         </button>
       </div>
 
-      <div class="grid grid-cols-12 gap-2.5">
-        <button
-          type="button"
-          class="col-span-5 flex min-h-[52px] items-center justify-center rounded-full border border-white/[0.1] bg-transparent text-sm font-medium text-ink-secondary transition-colors hover:border-white/25 hover:text-ink-primary"
-          @click="emit('skip')"
-        >
-          Пропустить
-        </button>
-        <button
-          type="button"
-          class="btn-wine col-span-7 flex min-h-[52px] items-center justify-center rounded-full text-sm font-semibold"
-          @click="emit('next')"
-        >
-          Следующая карта
-        </button>
-      </div>
+      <button
+        type="button"
+        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-md transition-transform active:scale-95"
+        :class="card.role === 'he' ? 'bg-him-accent hover:bg-blue-700' : 'btn-berry'"
+        aria-label="Следующая карта"
+        @click="emit('next')"
+      >
+        <ChevronRight class="h-5 w-5" />
+      </button>
     </div>
   </section>
 </template>

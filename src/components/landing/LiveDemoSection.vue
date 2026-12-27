@@ -1,75 +1,77 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import FlipCard from '@/components/shared/FlipCard.vue'
-import { getDemoCardsByRole } from '@/data/cards'
-import type { ActiveSide } from '@/types/game'
+import { computed, ref } from 'vue'
+import { ArrowRight } from 'lucide-vue-next'
+import InteractiveCard from '@/components/shared/InteractiveCard.vue'
+import { DEMO_GUESS_CARD, DEMO_HE_CARD, DEMO_SHE_CARD } from '@/data/cards'
 
-const role = ref<ActiveSide>('he')
-const flippedMap = ref<Record<string, boolean>>({})
+const appUrl = `${import.meta.env.BASE_URL}app/`
 
-const cards = computed(() => getDemoCardsByRole(role.value))
+type DemoTab = 'guess' | 'she' | 'he'
+const activeTab = ref<DemoTab>('guess')
 
-function selectRole(next: ActiveSide) {
-  role.value = next
-  flippedMap.value = {}
-}
+const activeCard = computed(() => {
+  if (activeTab.value === 'she') return DEMO_SHE_CARD
+  if (activeTab.value === 'he') return DEMO_HE_CARD
+  return DEMO_GUESS_CARD
+})
 
-function toggleFlip(id: string) {
-  flippedMap.value[id] = !flippedMap.value[id]
-}
+const tabs: readonly { id: DemoTab; label: string }[] = [
+  { id: 'guess', label: 'Угадай выбор' },
+  { id: 'she', label: 'Для неё + Задание 2' },
+  { id: 'he', label: 'Для него + Таймер' },
+]
 </script>
 
 <template>
-  <section id="demo" class="border-t border-white/[0.08] py-20 sm:py-28">
-    <div class="mx-auto max-w-5xl px-5 sm:px-8">
-      <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-        <div class="max-w-lg">
-          <p class="font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
-            Демо
-          </p>
-          <h2 class="mt-3 text-2xl font-semibold leading-tight text-ink-primary sm:text-[36px]">
-            Попробуйте 3 карты прямо сейчас
-          </h2>
-        </div>
-
-        <!-- Clean 2-option toggle -->
-        <div
-          class="inline-flex w-fit items-center rounded-full border border-white/[0.08] bg-surface p-1"
-          role="tablist"
-          aria-label="Выбор роли"
-        >
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="role === 'he'"
-            class="min-h-[38px] rounded-full px-5 text-sm font-medium transition-colors"
-            :class="role === 'he' ? 'bg-wine text-white' : 'text-ink-secondary hover:text-ink-primary'"
-            @click="selectRole('he')"
-          >
-            Для него
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="role === 'she'"
-            class="min-h-[38px] rounded-full px-5 text-sm font-medium transition-colors"
-            :class="role === 'she' ? 'bg-wine text-white' : 'text-ink-secondary hover:text-ink-primary'"
-            @click="selectRole('she')"
-          >
-            Для неё
-          </button>
-        </div>
+  <section id="demo" class="bg-gradient-to-b from-blush to-[#FFF1F6] py-20 sm:py-28">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-berry">
+          Живое демо
+        </p>
+        <h2 class="mt-3 text-3xl font-extrabold leading-tight text-plum-ink sm:text-[42px]">
+          Сыграйте <span class="font-serif-italic font-semibold text-berry">прямо сейчас</span>
+        </h2>
+        <p class="mt-3 text-base text-plum-secondary">
+          Все три механики из реальной колоды — нажимайте на пары, открывайте второе задание,
+          запускайте таймер и Совет Саши.
+        </p>
       </div>
 
-      <div class="mt-12 grid gap-6 md:grid-cols-3">
-        <FlipCard
-          v-for="card in cards"
-          :key="card.id"
-          :card="card"
-          :flipped="Boolean(flippedMap[card.id])"
-          cover-mode
-          @toggle="toggleFlip(card.id)"
-        />
+      <!-- Format Tabs -->
+      <div class="mt-9 flex flex-wrap justify-center gap-2">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          type="button"
+          class="min-h-[42px] rounded-full border px-5 text-xs font-bold transition-all sm:text-sm"
+          :class="
+            activeTab === tab.id
+              ? 'border-berry bg-berry text-white shadow-berry-soft'
+              : 'border-blush-border bg-white text-plum-secondary hover:border-berry/40 hover:text-plum-ink'
+          "
+          @click="activeTab = tab.id"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
+      <!-- Active Interactive Card -->
+      <div class="mx-auto mt-8 max-w-[460px]">
+        <InteractiveCard :card="activeCard" />
+      </div>
+
+      <div class="mt-9 text-center">
+        <a
+          :href="appUrl"
+          class="btn-berry inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-7 text-sm font-bold"
+        >
+          <span>Открыть все 35 карт</span>
+          <ArrowRight class="h-4 w-4" />
+        </a>
+        <p class="mt-2.5 text-xs text-plum-secondary">
+          Первая глава бесплатно · можно попробовать прямо в браузере
+        </p>
       </div>
     </div>
   </section>

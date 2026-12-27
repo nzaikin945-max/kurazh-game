@@ -3,7 +3,7 @@ import { ALL_CARDS, getCardsByStage } from '@/data/cards'
 import { STAGES } from '@/data/stages'
 import type { ActiveSide, GameCard, PersistedGameState, StageId, TmaScreen } from '@/types/game'
 
-const STORAGE_KEY = 'na_grani_tma_v2'
+const STORAGE_KEY = 'malinka_tma_v1'
 
 function createDefaultState(): PersistedGameState {
   return {
@@ -58,13 +58,18 @@ function loadPersistedState(): PersistedGameState {
 
 export function useGameState() {
   const state = reactive<PersistedGameState>(loadPersistedState())
+  let splashTimer: number | null = null
 
   function save() {
     if (typeof window === 'undefined') return
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+      const toStore: PersistedGameState = {
+        ...state,
+        screen: state.screen === 'splash' ? 'game' : state.screen,
+      }
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore))
     } catch {
-      // Ignore storage errors
+      // Storage unavailable
     }
   }
 
@@ -72,31 +77,22 @@ export function useGameState() {
 
   const stageCards = computed<GameCard[]>(() => getCardsByStage(state.currentStage))
 
-  const orderedStageCards = computed<GameCard[]>(() => {
-    const cards = stageCards.value
-    const preferred = cards.filter((c) => c.role === state.activeSide || c.role === 'both')
-    const others = cards.filter((c) => c.role !== state.activeSide && c.role !== 'both')
-    return [...preferred, ...others]
+  const currentIndex = computed(() => {
+    const idx = stageCards.value.findIndex((c) => c.id === state.currentCardId)
+    return idx >= 0 ? idx : 0
   })
 
   const currentCard = computed<GameCard>(() => {
-    const found = ALL_CARDS.find((c) => c.id === state.currentCardId)
-    if (found && found.stage === state.currentStage) return found
-    const unseen = orderedStageCards.value.find(
-      (c) => !state.completedCardIds.includes(c.id) && !state.skippedCardIds.includes(c.id),
-    )
-    return unseen ?? orderedStageCards.value[0] ?? ALL_CARDS[0]
+    return stageCards.value[currentIndex.value] ?? ALL_CARDS[0]
   })
 
   const currentStageMeta = computed(
     () => STAGES.find((s) => s.id === state.currentStage) ?? STAGES[0],
   )
 
-  const cardIndexLabel = computed(() => {
-    const list = orderedStageCards.value
-    const idx = list.findIndex((c) => c.id === currentCard.value.id)
-    return `${Math.max(1, idx + 1)} / ${list.length}`
-  })
+  const cardCounterLabel = computed(() => `${currentIndex.value + 1} / ${stageCards.value.length}`)
+
+  const canGoPrev = computed(() => currentIndex.value > 0 || state.currentStage > 1)
 
   function isStageUnlocked(stageId: StageId): boolean {
     return stageId === 1 || state.demoUnlockedAll
@@ -106,88 +102,68 @@ export function useGameState() {
     state.demoUnlockedAll = true
   }
 
-  function pickNextInStage(afterCardId: string): boolean {
-    const pool = orderedStageCards.value
-    const unseen = pool.filter(
-      (c) =>
-        c.id !== afterCardId &&
-        !state.completedCardIds.includes(c.id) &&
-        !state.skippedCardIds.includes(c.id),
-    )
-    if (unseen.length > 0) {
-      state.currentCardId = unseen[0].id
-      return true
-    }
-    return false
-  }
-
-  function startGame(stageId?: StageId) {
+  function startGame(stageId?: StageId, cardId?: string) {
     if (stageId && isStageUnlocked(stageId)) {
       state.currentStage = stageId
     }
-    const next =
-      orderedStageCards.value.find(
-        (c) => !state.completedCardIds.includes(c.id) && !state.skippedCardIds.includes(c.id),
-      ) ?? orderedStageCards.value[0]
-    if (next) state.currentCardId = next.id
-    state.screen = 'game'
+    const cards = getCardsByStage(state.currentStage)
+    state.currentCardId = cardId && cards.some((c) => c.id === cardId) ? cardId : (cards[0]?.id ?? null)
+    state.screen = 'splash'
+    if (splashTimer !== null) window.clearTimeout(splashTimer)
+    splashTimer = window.setTimeout(() => {
+      state.screen = 'game'
+      splashTimer = null
+    }, 850)
   }
 
-  function selectStage(stageId: StageId): boolean {
-    if (!isStageUnlocked(stageId)) return false
+  function selectStage(stageId: StageId) {
+    if (!isStageUnlocked(stageId)) {
+      state.demoUnlockedAll = true
+    }
     state.currentStage = stageId
-    const pool = orderedStageCards.value
-    const next =
-      pool.find(
-        (c) => !state.completedCardIds.includes(c.id) && !state.skippedCardIds.includes(c.id),
-      ) ?? pool[0]
-    if (next) state.currentCardId = next.id
+    const cards = getCardsByStage(stageId)
+    state.currentCardId = cards[0]?.id ?? null
     state.screen = 'game'
-    return true
   }
 
   function setSide(side: ActiveSide) {
     state.activeSide = side
   }
 
-  function advanceCard(markSkipped: boolean): { movedToNextStage: boolean; finishedAll: boolean } {
-    const card = currentCard.value
-    if (markSkipped) {
-      if (!state.skippedCardIds.includes(card.id) && !state.completedCardIds.includes(card.id)) {
-        state.skippedCardIds.push(card.id)
-      }
-    } else if (!state.completedCardIds.includes(card.id)) {
-      state.completedCardIds.push(card.id)
+  function nextCard() {
+    const cur = currentCard.value
+    if (!state.completedCardIds.includes(cur.id)) {
+      state.completedCardIds.push(cur.id)
     }
-
-    if (pickNextInStage(card.id)) {
-      return { movedToNextStage: false, finishedAll: false }
+    if (currentIndex.value < stageCards.value.length - 1) {
+      state.currentCardId = stageCards.value[currentIndex.value + 1].id
+      return
     }
-
     if (state.currentStage < 5 && isStageUnlocked((state.currentStage + 1) as StageId)) {
       state.currentStage = (state.currentStage + 1) as StageId
-      const nextCards = orderedStageCards.value
-      const unseen =
-        nextCards.find(
-          (c) => !state.completedCardIds.includes(c.id) && !state.skippedCardIds.includes(c.id),
-        ) ?? nextCards[0]
-      state.currentCardId = unseen?.id ?? null
-      return { movedToNextStage: true, finishedAll: false }
+      state.currentCardId = getCardsByStage(state.currentStage)[0]?.id ?? null
+      return
     }
-
     state.screen = 'summary'
-    return { movedToNextStage: false, finishedAll: true }
   }
 
-  function nextCard() {
-    return advanceCard(false)
-  }
-
-  function skipCard() {
-    return advanceCard(true)
+  function prevCard() {
+    if (currentIndex.value > 0) {
+      state.currentCardId = stageCards.value[currentIndex.value - 1].id
+      return
+    }
+    if (state.currentStage > 1 && isStageUnlocked((state.currentStage - 1) as StageId)) {
+      state.currentStage = (state.currentStage - 1) as StageId
+      const prevList = getCardsByStage(state.currentStage)
+      state.currentCardId = prevList[prevList.length - 1]?.id ?? null
+    }
   }
 
   function goStart() {
+    if (splashTimer !== null) {
+      window.clearTimeout(splashTimer)
+      splashTimer = null
+    }
     state.screen = 'start'
   }
 
@@ -202,14 +178,15 @@ export function useGameState() {
     state,
     currentCard,
     currentStageMeta,
-    cardIndexLabel,
+    cardCounterLabel,
+    canGoPrev,
     isStageUnlocked,
     unlockAllDemoStages,
     startGame,
     selectStage,
     setSide,
     nextCard,
-    skipCard,
+    prevCard,
     goStart,
     resetGame,
   }

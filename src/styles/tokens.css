@@ -1,39 +1,61 @@
 :root {
-  --bg-canvas: #0c0c0e;
-  --bg-surface: #151518;
-  --bg-elevated: #1c1c20;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --bg-blush: #fff9fb;
+  --bg-soft: #fdecf2;
+  --bg-card: #ffffff;
+  --border-blush: #f4d5e0;
 
-  --text-primary: #f5f5f7;
-  --text-secondary: #8e8e93;
+  --text-ink: #1b1018;
+  --text-secondary: #6b5865;
 
-  --accent-wine: #b91c3c;
-  --accent-wine-hover: #a01733;
-  --accent-wine-active: #8a122b;
-  --accent-wine-text: #e46b84;
+  --berry: #d81b60;
+  --berry-hover: #be1250;
+  --berry-active: #9f1243;
 
-  --radius-card: 20px;
-  --radius-panel: 24px;
+  --plum-night: #1e1020;
 }
 
-/* Primary action button — the only loud element */
-.btn-wine {
-  background-color: var(--accent-wine);
+.btn-berry {
+  background: linear-gradient(135deg, #e11d64 0%, #c81558 100%);
   color: #ffffff;
-  transition: background-color 0.18s ease, transform 0.15s ease;
+  box-shadow: 0 12px 28px -10px rgba(216, 27, 96, 0.48);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
 }
 
-.btn-wine:hover {
-  background-color: var(--accent-wine-hover);
+.btn-berry:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px -10px rgba(216, 27, 96, 0.56);
 }
 
-.btn-wine:active {
-  background-color: var(--accent-wine-active);
-  transform: scale(0.985);
+.btn-berry:active {
+  transform: translateY(0) scale(0.985);
 }
 
-/* Tactile 3D Card Flip (never overflow: hidden on .flip-scene / .flip-inner) */
+.btn-outline-blush {
+  background: #ffffff;
+  color: var(--text-ink);
+  border: 1.5px solid #efd0db;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.btn-outline-blush:hover {
+  border-color: #df9cb5;
+  background-color: #fff4f8;
+  transform: translateY(-1px);
+}
+
+/* Soft glass top bar */
+.header-blush {
+  background: rgba(255, 249, 251, 0.86);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+}
+
+/* 3D card flip helpers */
 .flip-scene {
   perspective: 1400px;
 }
@@ -43,7 +65,7 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
@@ -57,16 +79,84 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
-  border-radius: var(--radius-panel);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  border-radius: 26px;
 }
 
 .flip-face-back {
   transform: rotateY(180deg);
 }
 
+/* Playful floating motion for decorative badges/berries */
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 5.5s ease-in-out infinite;
+}
+
+@keyframes pulse-spark {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.animate-pulse-spark {
+  animation: pulse-spark 1.6s ease-in-out infinite;
+}
+
+/* Flavor Range Slider */
+input[type='range'].flavor-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].flavor-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #d81b60;
+  box-shadow: 0 6px 18px rgba(216, 27, 96, 0.35);
+  transition: transform 0.16s ease;
+}
+
+input[type='range'].flavor-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type='range'].flavor-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #d81b60;
+  box-shadow: 0 6px 18px rgba(216, 27, 96, 0.35);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-pulse-spark {
+    animation: none;
+  }
   .flip-inner {
     transition-duration: 0.01ms;
   }

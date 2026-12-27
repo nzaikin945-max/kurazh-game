@@ -11,11 +11,8 @@ const deck = deckJson as RawDeck
 export const ALL_CARDS: readonly GameCard[] = deck.cards
 export const HIDDEN_MISSIONS: readonly HiddenMission[] = deck.hiddenMissions
 
-export const HERO_PREVIEW_CARD: GameCard =
-  ALL_CARDS.find((card) => card.id === 's3-c3') ?? ALL_CARDS[0]
-
-export function getDemoCardsByRole(role: ActiveSide): GameCard[] {
-  return ALL_CARDS.filter((card) => card.isDemo && card.role === role)
+export function getCardById(id: string): GameCard {
+  return ALL_CARDS.find((card) => card.id === id) ?? ALL_CARDS[0]
 }
 
 export function getCardsByStage(stage: number): GameCard[] {
@@ -25,3 +22,7 @@ export function getCardsByStage(stage: number): GameCard[] {
 export function getMissionsByRole(role: ActiveSide): HiddenMission[] {
   return HIDDEN_MISSIONS.filter((mission) => mission.role === role)
 }
+
+export const DEMO_GUESS_CARD: GameCard = getCardById('s1-c1')
+export const DEMO_SHE_CARD: GameCard = getCardById('s1-c2')
+export const DEMO_HE_CARD: GameCard = getCardById('s1-c3')

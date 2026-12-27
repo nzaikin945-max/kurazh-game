@@ -7,26 +7,60 @@ export const PLAYER_ROLES = {
 export type PlayerRole = (typeof PLAYER_ROLES)[keyof typeof PLAYER_ROLES]
 export type ActiveSide = 'he' | 'she'
 
-export const CARD_TYPES = {
+export const CARD_FORMATS = {
+  guess: 'guess',
+  multistep: 'multistep',
+  timed: 'timed',
   question: 'question',
-  action: 'action',
-  choice: 'choice',
-  pause: 'pause',
 } as const
 
-export type CardType = (typeof CARD_TYPES)[keyof typeof CARD_TYPES]
-
-export const CARD_TYPE_LABELS: Record<CardType, string> = {
-  question: 'Вопрос',
-  action: 'Действие',
-  choice: 'Выбор',
-  pause: 'Пауза',
-}
+export type CardFormat = (typeof CARD_FORMATS)[keyof typeof CARD_FORMATS]
 
 export const ROLE_LABELS: Record<PlayerRole, string> = {
+  he: 'Задание для него',
+  she: 'Задание для неё',
+  both: 'Задание для двоих',
+}
+
+export const ROLE_SHORT_LABELS: Record<PlayerRole, string> = {
   he: 'Для него',
   she: 'Для неё',
   both: 'Вместе',
+}
+
+export const CHOICE_ICONS = [
+  'champagne',
+  'coffee',
+  'sea',
+  'mountains',
+  'heels',
+  'sneakers',
+  'honey',
+  'chili',
+  'panther',
+  'bunny',
+  'sunrise',
+  'sunset',
+  'bar',
+  'rooftop',
+  'spark',
+  'moon',
+  'walk',
+  'taxi',
+  'whisper',
+  'laugh',
+  'dance',
+  'gift',
+] as const
+
+export type ChoiceIconKey = (typeof CHOICE_ICONS)[number]
+
+export interface GuessPair {
+  id: string
+  leftLabel: string
+  leftIcon: ChoiceIconKey
+  rightLabel: string
+  rightIcon: ChoiceIconKey
 }
 
 export const STAGE_IDS = [1, 2, 3, 4, 5] as const
@@ -36,12 +70,14 @@ export interface GameCard {
   id: string
   stage: StageId
   role: PlayerRole
-  type: CardType
+  format: CardFormat
   title: string
   prompt: string
-  cue: string
+  secondTask?: string[] | null
+  bonusPrompt?: string | null
+  sashaTip: string
   timerSeconds: 30 | 45 | 60 | null
-  isDemo: boolean
+  guessPairs?: GuessPair[] | null
 }
 
 export interface HiddenMission {
@@ -55,11 +91,17 @@ export interface StageMeta {
   id: StageId
   code: string
   title: string
+  archetype: string
   subtitle: string
   isFree: boolean
+  moodLabel: string
+  bgFrom: string
+  bgTo: string
+  isDark: boolean
+  sampleCardId: string
 }
 
-export type TmaScreen = 'start' | 'game' | 'summary'
+export type TmaScreen = 'start' | 'splash' | 'game' | 'summary'
 
 export interface PersistedGameState {
   screen: TmaScreen

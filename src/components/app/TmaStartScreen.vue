@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import { Lock } from 'lucide-vue-next'
+import { ArrowRight, Lock, Sparkles } from 'lucide-vue-next'
 import { BRAND } from '@/config/brand'
 import { STAGES } from '@/data/stages'
 import type { StageId } from '@/types/game'
 
-interface Props {
+const props = defineProps<{
   selectedStage: StageId
   demoUnlockedAll: boolean
-}
+}>()
 
-const props = defineProps<Props>()
+const faviconUrl = `${import.meta.env.BASE_URL}favicon.svg`
 
 const emit = defineEmits<{
   start: [stageId: StageId]
+  startGuess: []
   unlockDemo: []
   selectStage: [stageId: StageId]
 }>()
@@ -23,71 +24,109 @@ function isUnlocked(id: StageId): boolean {
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col justify-between gap-8 px-5 pb-7 pt-8">
+  <section class="flex flex-1 flex-col justify-between gap-6 bg-gradient-to-b from-blush via-[#FFF2F7] to-blush px-5 pb-7 pt-6">
     <div>
-      <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
-        {{ BRAND.age }} · для двоих
-      </p>
-      <h1 class="mt-3 text-3xl font-semibold tracking-tight text-ink-primary">
-        {{ BRAND.name }}
-      </h1>
-      <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
-        Выберите стадию и положите телефон между вами. Любую карту можно пропустить.
-      </p>
+      <div class="flex items-center gap-3">
+        <img
+          :src="faviconUrl"
+          :alt="BRAND.name"
+          class="h-12 w-12 rounded-2xl shadow-sm"
+        />
+        <div>
+          <h1 class="text-2xl font-extrabold leading-tight text-plum-ink">
+            Во что играем?
+          </h1>
+          <p class="text-xs text-plum-secondary">
+            Один телефон на двоих · {{ BRAND.age }}
+          </p>
+        </div>
+      </div>
 
-      <!-- Clean hairline stage list -->
-      <div class="mt-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+      <!-- Mode quick cards (inspired by video 0) -->
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          class="flex flex-col items-start rounded-[22px] border-2 border-berry/40 bg-white p-4 text-left shadow-berry-soft transition-transform hover:-translate-y-0.5"
+          @click="emit('start', selectedStage)"
+        >
+          <span class="rounded-full bg-berry-soft px-2.5 py-0.5 text-[10px] font-bold text-berry">
+            Основной
+          </span>
+          <span class="mt-2.5 text-sm font-extrabold text-plum-ink">
+            Игра в паре
+          </span>
+          <span class="mt-1 text-[11px] leading-snug text-plum-secondary">
+            Пять глав по порядку
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="flex flex-col items-start rounded-[22px] border-2 border-him-border bg-him-bg p-4 text-left shadow-sm transition-transform hover:-translate-y-0.5"
+          @click="emit('startGuess')"
+        >
+          <span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold text-him-accent">
+            Разминка
+          </span>
+          <span class="mt-2.5 text-sm font-extrabold text-plum-ink">
+            Угадай выбор
+          </span>
+          <span class="mt-1 text-[11px] leading-snug text-plum-secondary">
+            6 весёлых пар сразу
+          </span>
+        </button>
+      </div>
+
+      <!-- Unlock all button for reviewers -->
+      <button
+        v-if="!demoUnlockedAll"
+        type="button"
+        class="mt-4 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-berry/30 bg-white text-xs font-bold text-berry transition-colors hover:bg-berry-soft"
+        @click="emit('unlockDemo')"
+      >
+        <Sparkles class="h-3.5 w-3.5" />
+        <span>Открыть все 5 глав для теста</span>
+      </button>
+
+      <!-- 5 Chapters List -->
+      <div class="mt-5 space-y-2">
         <button
           v-for="stage in STAGES"
           :key="stage.id"
           type="button"
-          class="flex w-full items-center justify-between gap-4 py-4 text-left transition-colors"
-          :class="isUnlocked(stage.id) ? 'hover:opacity-100' : 'opacity-60 hover:opacity-90'"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all"
+          :class="
+            selectedStage === stage.id && isUnlocked(stage.id)
+              ? 'border-berry bg-white shadow-berry-soft'
+              : isUnlocked(stage.id)
+                ? 'border-blush-border bg-white/85 hover:border-berry/40'
+                : 'border-blush-border/60 bg-white/55 opacity-70'
+          "
           @click="isUnlocked(stage.id) ? emit('selectStage', stage.id) : emit('unlockDemo')"
         >
-          <div class="flex min-w-0 items-baseline gap-3.5">
-            <span
-              class="font-mono text-xs"
-              :class="selectedStage === stage.id && isUnlocked(stage.id) ? 'text-wine-muted' : 'text-ink-secondary'"
-            >
-              {{ stage.code }}
-            </span>
-            <span
-              class="text-[15px] font-medium"
-              :class="selectedStage === stage.id && isUnlocked(stage.id) ? 'text-ink-primary' : 'text-ink-primary/85'"
-            >
-              {{ stage.title }}
-            </span>
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="font-mono text-xs font-bold text-berry">{{ stage.code }}</span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-bold text-plum-ink">{{ stage.title }}</p>
+              <p class="truncate text-[11px] text-plum-secondary">{{ stage.archetype }}</p>
+            </div>
           </div>
 
-          <div class="shrink-0">
-            <Lock v-if="!isUnlocked(stage.id)" class="h-3.5 w-3.5 text-ink-secondary" />
-            <span
-              v-else-if="stage.isFree"
-              class="font-mono text-[11px] text-ink-secondary"
-            >
-              Бесплатно
-            </span>
-          </div>
+          <Lock v-if="!isUnlocked(stage.id)" class="h-3.5 w-3.5 shrink-0 text-plum-muted" />
+          <span v-else-if="stage.isFree" class="rounded-full bg-berry-soft px-2 py-0.5 text-[10px] font-bold text-berry">
+            0 ₽
+          </span>
         </button>
       </div>
-
-      <button
-        v-if="!demoUnlockedAll"
-        type="button"
-        class="mt-5 text-xs font-medium text-ink-secondary underline decoration-white/20 underline-offset-4 transition-colors hover:text-ink-primary"
-        @click="emit('unlockDemo')"
-      >
-        Открыть все стадии для теста
-      </button>
     </div>
 
     <button
       type="button"
-      class="btn-wine flex min-h-[54px] w-full items-center justify-center rounded-full text-sm font-semibold"
+      class="btn-berry flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full text-sm font-bold"
       @click="emit('start', selectedStage)"
     >
-      Начать
+      <span>Начать вечер</span>
+      <ArrowRight class="h-4 w-4" />
     </button>
   </section>
 </template>

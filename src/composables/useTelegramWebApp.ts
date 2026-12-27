@@ -2,7 +2,6 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 interface TelegramHapticFeedback {
   impactOccurred: (style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void
-  notificationOccurred: (type: 'error' | 'success' | 'warning') => void
   selectionChanged: () => void
 }
 
@@ -16,13 +15,8 @@ interface TelegramBackButton {
 
 interface TelegramWebApp {
   initData: string
-  platform: string
-  colorScheme: 'light' | 'dark'
-  viewportHeight: number
-  isExpanded: boolean
   ready: () => void
   expand: () => void
-  close: () => void
   setHeaderColor?: (color: string) => void
   setBackgroundColor?: (color: string) => void
   HapticFeedback?: TelegramHapticFeedback
@@ -56,8 +50,8 @@ export function useTelegramWebApp() {
     try {
       wa.ready()
       wa.expand()
-      wa.setHeaderColor?.('#0C0C0E')
-      wa.setBackgroundColor?.('#0C0C0E')
+      wa.setHeaderColor?.('#FFF9FB')
+      wa.setBackgroundColor?.('#FFF9FB')
     } catch {
       // Browser fallback
     }
@@ -75,9 +69,9 @@ export function useTelegramWebApp() {
     }
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       try {
-        navigator.vibrate(style === 'heavy' ? 24 : style === 'medium' ? 14 : 8)
+        navigator.vibrate(style === 'heavy' ? 22 : style === 'medium' ? 14 : 8)
       } catch {
-        // Ignore if blocked
+        // Blocked
       }
     }
   }
@@ -89,7 +83,7 @@ export function useTelegramWebApp() {
         wa.HapticFeedback.selectionChanged()
         return
       } catch {
-        // Fallback below
+        // Fallback
       }
     }
     hapticImpact('light')

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Lock, X } from 'lucide-vue-next'
 import { useGameState } from '@/composables/useGameState'
 import { useTelegramWebApp } from '@/composables/useTelegramWebApp'
 import { STAGES } from '@/data/stages'
 import TmaHeader from '@/components/app/TmaHeader.vue'
+import TmaSplash from '@/components/app/TmaSplash.vue'
 import TmaStartScreen from '@/components/app/TmaStartScreen.vue'
 import TmaGameScreen from '@/components/app/TmaGameScreen.vue'
 import HiddenMissionSheet from '@/components/app/HiddenMissionSheet.vue'
@@ -18,7 +19,7 @@ const menuOpen = ref(false)
 const missionOpen = ref(false)
 
 const stageLabel = computed(
-  () => `Стадия ${game.state.currentStage} из 5 · ${game.currentStageMeta.value.title}`,
+  () => `Глава ${game.currentStageMeta.value.code} · ${game.currentStageMeta.value.title}`,
 )
 
 function handleBack() {
@@ -37,27 +38,25 @@ function handleBack() {
 watch(
   () => game.state.screen,
   (screen) => {
-    tg.setBackButton(screen !== 'start', handleBack)
+    tg.setBackButton(screen !== 'start' && screen !== 'splash', handleBack)
   },
   { immediate: true },
 )
 
 function handleSelectStage(id: StageId) {
-  if (game.isStageUnlocked(id)) {
-    game.selectStage(id)
-    tg.hapticSelect()
-    menuOpen.value = false
-  } else {
-    game.unlockAllDemoStages()
-    game.selectStage(id)
-    tg.hapticImpact('medium')
-    menuOpen.value = false
-  }
+  game.selectStage(id)
+  tg.hapticSelect()
+  menuOpen.value = false
 }
 
 function handleStart(id: StageId) {
   tg.hapticImpact('medium')
   game.startGame(id)
+}
+
+function handleStartGuess() {
+  tg.hapticImpact('medium')
+  game.startGame(1, 's1-c1')
 }
 
 function handleReset() {
@@ -68,22 +67,27 @@ function handleReset() {
 </script>
 
 <template>
-  <div class="flex min-h-[100dvh] justify-center bg-canvas text-ink-primary">
-    <div class="flex min-h-[100dvh] w-full max-w-[440px] flex-col bg-canvas sm:border-x sm:border-white/[0.06]">
+  <div class="flex min-h-[100dvh] justify-center bg-[#FCEBF2]/45 text-plum-ink">
+    <div class="flex min-h-[100dvh] w-full max-w-[440px] flex-col bg-blush sm:border-x sm:border-blush-border sm:shadow-berry-soft">
       <TmaHeader
+        v-if="game.state.screen !== 'splash'"
         :screen="game.state.screen"
         :stage-label="stageLabel"
+        :counter-label="game.cardCounterLabel.value"
         @back="handleBack"
         @open-mission="missionOpen = true"
         @open-menu="menuOpen = true"
       />
 
       <main class="flex flex-1 flex-col">
+        <TmaSplash v-if="game.state.screen === 'splash'" />
+
         <TmaStartScreen
-          v-if="game.state.screen === 'start'"
+          v-else-if="game.state.screen === 'start'"
           :selected-stage="game.state.currentStage"
           :demo-unlocked-all="game.state.demoUnlockedAll"
           @start="handleStart"
+          @start-guess="handleStartGuess"
           @unlock-demo="() => { game.unlockAllDemoStages(); tg.hapticImpact('light') }"
           @select-stage="(id) => { game.state.currentStage = id; tg.hapticSelect() }"
         />
@@ -92,9 +96,10 @@ function handleReset() {
           v-else-if="game.state.screen === 'game'"
           :card="game.currentCard.value"
           :active-side="game.state.activeSide"
+          :can-go-prev="game.canGoPrev.value"
           @set-side="(s) => { game.setSide(s); tg.hapticSelect() }"
+          @prev="() => { game.prevCard(); tg.hapticImpact('light') }"
           @next="() => { game.nextCard(); tg.hapticImpact('medium') }"
-          @skip="() => { game.skipCard(); tg.hapticImpact('light') }"
           @timer-complete="() => tg.hapticImpact('heavy')"
           @haptic="(s) => tg.hapticImpact(s)"
         />
@@ -107,30 +112,30 @@ function handleReset() {
       </main>
     </div>
 
-    <!-- Minimal Menu / Stage Switcher Sheet -->
+    <!-- Chapter Switcher Sheet -->
     <Teleport to="body">
       <div
         v-if="menuOpen"
-        class="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-4"
+        class="fixed inset-0 z-50 flex items-end justify-center bg-plum-night/50 backdrop-blur-sm sm:items-center sm:p-4"
         role="dialog"
         aria-modal="true"
-        aria-label="Стадии и настройки"
+        aria-label="Главы и меню"
         @click.self="menuOpen = false"
       >
-        <div class="safe-pb w-full max-w-[440px] rounded-t-panel border border-white/10 bg-surface p-6 sm:rounded-panel">
+        <div class="safe-pb w-full max-w-[440px] rounded-t-[28px] border border-blush-border bg-white p-6 shadow-berry sm:rounded-[28px]">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-semibold text-ink-primary">Стадии</h2>
+            <h2 class="text-base font-extrabold text-plum-ink">Пять глав</h2>
             <button
               type="button"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-ink-secondary hover:text-ink-primary"
-              aria-label="Закрыть меню"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-blush-border text-plum-secondary hover:text-plum-ink"
+              aria-label="Закрыть"
               @click="menuOpen = false"
             >
               <X class="h-4 w-4" />
             </button>
           </div>
 
-          <div class="mt-4 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          <div class="mt-4 divide-y divide-blush-border">
             <button
               v-for="stage in STAGES"
               :key="stage.id"
@@ -139,39 +144,28 @@ function handleReset() {
               @click="handleSelectStage(stage.id)"
             >
               <span class="flex items-center gap-3">
-                <span class="font-mono text-xs text-ink-secondary">{{ stage.code }}</span>
+                <span class="font-mono text-xs font-bold text-berry">{{ stage.code }}</span>
                 <span
-                  :class="game.state.currentStage === stage.id ? 'font-semibold text-wine-muted' : 'text-ink-primary'"
+                  :class="game.state.currentStage === stage.id ? 'font-bold text-berry' : 'font-medium text-plum-ink'"
                 >
                   {{ stage.title }}
                 </span>
               </span>
-              <Lock v-if="!game.isStageUnlocked(stage.id)" class="h-3.5 w-3.5 text-ink-secondary" />
+              <Lock v-if="!game.isStageUnlocked(stage.id)" class="h-3.5 w-3.5 text-plum-muted" />
             </button>
           </div>
 
-          <div class="mt-5 flex flex-col gap-2">
-            <button
-              v-if="!game.state.demoUnlockedAll"
-              type="button"
-              class="btn-wine min-h-[44px] w-full rounded-full text-xs font-semibold"
-              @click="() => { game.unlockAllDemoStages(); menuOpen = false }"
-            >
-              Открыть все стадии для теста
-            </button>
-            <button
-              type="button"
-              class="min-h-[44px] w-full rounded-full border border-white/12 text-xs font-medium text-ink-secondary hover:text-ink-primary"
-              @click="handleReset"
-            >
-              Начать заново
-            </button>
-          </div>
+          <button
+            type="button"
+            class="btn-outline-blush mt-5 min-h-[44px] w-full rounded-full text-xs font-bold"
+            @click="handleReset"
+          >
+            Начать заново
+          </button>
         </div>
       </div>
     </Teleport>
 
-    <!-- Hidden Task Sheet (only via subtle header icon) -->
     <HiddenMissionSheet
       :open="missionOpen"
       :active-side="game.state.activeSide"

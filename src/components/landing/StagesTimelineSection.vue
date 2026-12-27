@@ -1,49 +1,84 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { STAGES } from '@/data/stages'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const sectionRef = ref<HTMLElement | null>(null)
+let ctx: gsap.Context | null = null
+
+onMounted(() => {
+  if (!sectionRef.value) return
+  ctx = gsap.context(() => {
+    gsap.from('.chapter-item', {
+      y: 24,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.08,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.chapters-grid',
+        start: 'top 82%',
+        once: true,
+      },
+    })
+  }, sectionRef.value)
+})
+
+onUnmounted(() => {
+  ctx?.revert()
+})
 </script>
 
 <template>
-  <section id="stages" class="border-t border-white/[0.08] py-20 sm:py-28">
-    <div class="mx-auto max-w-5xl px-5 sm:px-8">
-      <div class="max-w-xl">
-        <p class="font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
-          Как проходит вечер
+  <section id="stages" ref="sectionRef" class="bg-plum-night py-20 text-white sm:py-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-pink-300">
+          Путь игры
         </p>
-        <h2 class="mt-3 text-2xl font-semibold leading-tight text-ink-primary sm:text-[36px]">
-          Пять стадий от разговора к близости
+        <h2 class="mt-3 text-3xl font-extrabold leading-tight sm:text-[42px]">
+          Один вечер. <span class="font-serif-italic font-semibold text-pink-300">Пять глав.</span>
         </h2>
+        <p class="mt-4 text-base text-pink-100/75">
+          Начинаете легко и сами чувствуете момент, когда пора перейти на следующий уровень.
+        </p>
       </div>
 
-      <ol class="mt-12 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-        <li
+      <div class="chapters-grid mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <article
           v-for="stage in STAGES"
           :key="stage.id"
-          class="grid gap-3 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:py-7"
+          class="chapter-item flex flex-col justify-between rounded-[24px] border border-white/10 bg-plum-night-soft/90 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-pink-400/50"
         >
-          <div class="flex items-baseline gap-4 sm:col-span-4">
-            <span class="font-mono text-xs text-ink-secondary">
-              {{ stage.code }}
-            </span>
-            <h3 class="text-lg font-semibold text-ink-primary">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-2xl font-bold text-pink-300">
+                {{ stage.code }}
+              </span>
+              <span
+                v-if="stage.isFree"
+                class="rounded-full bg-pink-500/20 px-2.5 py-0.5 text-[10px] font-bold text-pink-200"
+              >
+                0 ₽
+              </span>
+            </div>
+
+            <h3 class="mt-4 text-lg font-bold text-white">
               {{ stage.title }}
             </h3>
-            <span
-              v-if="stage.isFree"
-              class="font-mono text-[11px] text-wine-muted"
-            >
-              Бесплатно
-            </span>
+            <p class="mt-1 text-xs font-medium text-pink-300/85">
+              {{ stage.archetype }}
+            </p>
           </div>
 
-          <p class="text-sm leading-relaxed text-ink-secondary sm:col-span-8 sm:text-[15px]">
+          <p class="mt-5 text-xs leading-relaxed text-pink-100/70">
             {{ stage.subtitle }}
           </p>
-        </li>
-      </ol>
-
-      <p class="mt-6 text-xs text-ink-secondary">
-        Идти до пятой стадии не обязательно. Любую карту можно пропустить одним нажатием.
-      </p>
+        </article>
+      </div>
     </div>
   </section>
 </template>

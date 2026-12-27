@@ -3,34 +3,38 @@ const emit = defineEmits<{
   replay: []
   chooseStage: []
 }>()
+
+const faviconUrl = `${import.meta.env.BASE_URL}favicon.svg`
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col justify-between gap-10 px-6 pb-8 pt-16">
-    <div class="my-auto text-center">
-      <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
-        Колода пройдена
+  <section class="flex flex-1 flex-col justify-between gap-10 bg-gradient-to-b from-blush via-[#FFF0F6] to-blush px-6 pb-8 pt-16 text-center">
+    <div class="my-auto">
+      <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-[26px] bg-white shadow-berry">
+        <img :src="faviconUrl" alt="" class="h-12 w-12" />
+      </div>
+      <p class="mt-6 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-berry">
+        Все пять глав пройдены
       </p>
-      <h1 class="mt-4 text-3xl font-semibold tracking-tight text-ink-primary">
-        Дальше телефон уже не нужен
+      <h1 class="mt-3 text-3xl font-extrabold text-plum-ink">
+        Вечер <span class="font-serif-italic font-semibold text-berry">только начинается</span>
       </h1>
-      <p class="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-ink-secondary">
-        Можно отложить экран или вернуться к любой стадии.
+      <p class="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-plum-secondary">
+        Теперь телефон можно спокойно отложить — или вернуться к любой главе.
       </p>
     </div>
 
     <div class="space-y-3">
       <button
         type="button"
-        class="btn-wine flex min-h-[52px] w-full items-center justify-center rounded-full text-sm font-semibold"
+        class="btn-berry flex min-h-[52px] w-full items-center justify-center rounded-full text-sm font-bold"
         @click="emit('chooseStage')"
       >
-        Выбрать другую стадию
+        Выбрать другую главу
       </button>
-
       <button
         type="button"
-        class="flex min-h-[48px] w-full items-center justify-center rounded-full border border-white/15 text-sm font-medium text-ink-primary transition-colors hover:border-white/30"
+        class="btn-outline-blush flex min-h-[48px] w-full items-center justify-center rounded-full text-sm font-bold"
         @click="emit('replay')"
       >
         Начать заново
