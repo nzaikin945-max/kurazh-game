@@ -48,7 +48,9 @@ const appUrl = `${import.meta.env.BASE_URL}app/`
 
           <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
-              :href="appUrl"
+              :href="BRAND.botUrl"
+              target="_blank"
+              rel="noopener noreferrer"
               class="btn-berry inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full px-7 text-sm font-bold sm:text-[15px]"
             >
               <span>Начать вечер в Telegram</span>
@@ -69,7 +71,7 @@ const appUrl = `${import.meta.env.BASE_URL}app/`
               class="inline-flex items-center gap-2 rounded-full border border-blush-border bg-white/90 px-4 py-2 text-xs font-semibold text-plum-ink transition-colors hover:border-berry/40 hover:text-berry"
             >
               <Gift class="h-4 w-4 text-berry" />
-              <span>Первая глава бесплатно · запуск за 3 секунды</span>
+              <span>Первая глава бесплатно · попробовать в браузере</span>
             </a>
           </div>
 

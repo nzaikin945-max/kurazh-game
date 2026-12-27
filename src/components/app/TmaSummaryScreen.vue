@@ -2,6 +2,7 @@
 const emit = defineEmits<{
   replay: []
   chooseStage: []
+  share: []
 }>()
 
 const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
@@ -38,6 +39,13 @@ const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
         @click="emit('replay')"
       >
         Начать заново
+      </button>
+      <button
+        type="button"
+        class="flex min-h-[44px] w-full items-center justify-center rounded-full text-xs font-bold text-berry transition-colors hover:bg-berry-soft/60"
+        @click="emit('share')"
+      >
+        Поделиться в Telegram
       </button>
     </div>
   </section>

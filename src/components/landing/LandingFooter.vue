@@ -6,13 +6,12 @@ import { BRAND } from '@/config/brand'
 import { LEGAL_DOCS } from '@/data/landing'
 import type { LegalDocContent } from '@/types/game'
 
-const appUrl = `${import.meta.env.BASE_URL}app/`
 const qrDataUrl = ref('')
 const activeDoc = ref<LegalDocContent | null>(null)
 
 onMounted(async () => {
   try {
-    qrDataUrl.value = await QRCode.toDataURL(BRAND.appUrl, {
+    qrDataUrl.value = await QRCode.toDataURL(BRAND.botUrl, {
       width: 288,
       margin: 2,
       color: {
@@ -47,7 +46,9 @@ function openDoc(key: 'rules' | 'privacy') {
             Откройте первую главу заранее, чтобы в нужный момент просто положить телефон на стол.
           </p>
           <a
-            :href="appUrl"
+            :href="BRAND.botUrl"
+            target="_blank"
+            rel="noopener noreferrer"
             class="btn-berry mt-7 inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full px-8 text-sm font-bold"
           >
             <span>Начать вечер в Telegram</span>
@@ -59,14 +60,14 @@ function openDoc(key: 'rules' | 'privacy') {
           <div class="flex aspect-square shrink-0 items-center justify-center rounded-3xl border border-blush-border bg-white p-3 shadow-sm">
             <img
               :src="qrDataUrl"
-              :alt="`QR-код игры ${BRAND.name}`"
+              :alt="`QR-код бота @${BRAND.botUsername}`"
               width="144"
               height="144"
               class="block h-[144px] w-[144px] max-w-none shrink-0 aspect-square rounded-xl object-contain"
             />
           </div>
           <span class="text-[11px] font-semibold text-plum-secondary">
-            Наведи камеру с телефона
+            Открой @{{ BRAND.botUsername }} с телефона
           </span>
         </div>
       </div>

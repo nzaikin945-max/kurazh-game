@@ -1,7 +1,9 @@
 import { ref, onMounted, onUnmounted } from 'vue'
+import { BRAND } from '@/config/brand'
 
 interface TelegramHapticFeedback {
   impactOccurred: (style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void
+  notificationOccurred?: (type: 'error' | 'success' | 'warning') => void
   selectionChanged: () => void
 }
 
@@ -13,12 +15,26 @@ interface TelegramBackButton {
   offClick: (callback: () => void) => void
 }
 
+interface TelegramInitDataUnsafe {
+  user?: {
+    id?: number
+    first_name?: string
+    last_name?: string
+    username?: string
+  }
+  start_param?: string
+}
+
 interface TelegramWebApp {
   initData: string
+  initDataUnsafe?: TelegramInitDataUnsafe
   ready: () => void
   expand: () => void
+  disableVerticalSwipes?: () => void
   setHeaderColor?: (color: string) => void
   setBackgroundColor?: (color: string) => void
+  setBottomBarColor?: (color: string) => void
+  openTelegramLink?: (url: string) => void
   HapticFeedback?: TelegramHapticFeedback
   BackButton?: TelegramBackButton
 }
@@ -33,6 +49,8 @@ declare global {
 
 export function useTelegramWebApp() {
   const isTelegram = ref(false)
+  const userName = ref<string | null>(null)
+  const startParam = ref<string | null>(null)
   let currentBackHandler: (() => void) | null = null
 
   function getWebApp(): TelegramWebApp | null {
@@ -46,12 +64,16 @@ export function useTelegramWebApp() {
 
     const insideTg = Boolean(wa.initData && wa.initData.length > 0)
     isTelegram.value = insideTg
+    userName.value = wa.initDataUnsafe?.user?.first_name ?? null
+    startParam.value = wa.initDataUnsafe?.start_param ?? null
 
     try {
       wa.ready()
       wa.expand()
+      wa.disableVerticalSwipes?.()
       wa.setHeaderColor?.('#FFF9FB')
       wa.setBackgroundColor?.('#FFF9FB')
+      wa.setBottomBarColor?.('#FFF9FB')
     } catch {
       // Browser fallback
     }
@@ -76,6 +98,19 @@ export function useTelegramWebApp() {
     }
   }
 
+  function hapticNotification(type: 'success' | 'warning' | 'error' = 'success') {
+    const wa = getWebApp()
+    if (wa?.HapticFeedback?.notificationOccurred && isTelegram.value) {
+      try {
+        wa.HapticFeedback.notificationOccurred(type)
+        return
+      } catch {
+        // Fallback below
+      }
+    }
+    hapticImpact(type === 'error' ? 'heavy' : 'medium')
+  }
+
   function hapticSelect() {
     const wa = getWebApp()
     if (wa?.HapticFeedback && isTelegram.value) {
@@ -87,6 +122,23 @@ export function useTelegramWebApp() {
       }
     }
     hapticImpact('light')
+  }
+
+  function shareBot() {
+    const text = 'Давай сыграем в «Малинку» — 18+ игру для свиданий вдвоём'
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(BRAND.botUrl)}&text=${encodeURIComponent(text)}`
+    const wa = getWebApp()
+    if (wa?.openTelegramLink && isTelegram.value) {
+      try {
+        wa.openTelegramLink(shareUrl)
+        return
+      } catch {
+        // Fallback below
+      }
+    }
+    if (typeof window !== 'undefined') {
+      window.open(shareUrl, '_blank', 'noopener,noreferrer')
+    }
   }
 
   function setBackButton(visible: boolean, onClick?: () => void) {
@@ -117,9 +169,13 @@ export function useTelegramWebApp() {
 
   return {
     isTelegram,
+    userName,
+    startParam,
     init,
     hapticImpact,
+    hapticNotification,
     hapticSelect,
+    shareBot,
     setBackButton,
   }
 }

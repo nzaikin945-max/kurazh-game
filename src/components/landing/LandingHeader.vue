@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { BRAND } from '@/config/brand'
 
-const appUrl = `${import.meta.env.BASE_URL}app/`
 const faviconUrl = `${import.meta.env.BASE_URL}favicon.svg`
 </script>
 
@@ -41,7 +40,9 @@ const faviconUrl = `${import.meta.env.BASE_URL}favicon.svg`
       </nav>
 
       <a
-        :href="appUrl"
+        :href="BRAND.botUrl"
+        target="_blank"
+        rel="noopener noreferrer"
         class="btn-berry inline-flex min-h-[40px] shrink-0 items-center rounded-full px-4 text-xs font-bold sm:px-5 sm:text-sm"
       >
         Играть в Telegram

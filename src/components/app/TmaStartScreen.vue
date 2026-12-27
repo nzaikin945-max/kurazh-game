@@ -7,6 +7,7 @@ import type { StageId } from '@/types/game'
 const props = defineProps<{
   selectedStage: StageId
   demoUnlockedAll: boolean
+  userName?: string | null
 }>()
 
 const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
@@ -36,7 +37,7 @@ function isUnlocked(id: StageId): boolean {
         </div>
         <div>
           <h1 class="text-2xl font-extrabold leading-tight text-plum-ink">
-            Во что играем?
+            Во что играем{{ userName ? `, ${userName}` : '' }}?
           </h1>
           <p class="text-xs text-plum-secondary">
             Один телефон на двоих · {{ BRAND.age }}

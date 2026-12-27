@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Lock, X } from 'lucide-vue-next'
 import { useGameState } from '@/composables/useGameState'
 import { useTelegramWebApp } from '@/composables/useTelegramWebApp'
@@ -64,10 +64,18 @@ function handleReset() {
   game.resetGame()
   menuOpen.value = false
 }
+
+onMounted(() => {
+  const modeParam =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('mode') : null
+  if (tg.startParam.value === 'guess' || modeParam === 'guess') {
+    handleStartGuess()
+  }
+})
 </script>
 
 <template>
-  <div class="flex min-h-[100dvh] justify-center bg-[#FCEBF2]/45 text-plum-ink">
+  <div class="flex min-h-[100dvh] justify-center overscroll-none bg-[#FCEBF2]/45 text-plum-ink">
     <div class="flex min-h-[100dvh] w-full max-w-[440px] flex-col bg-blush sm:border-x sm:border-blush-border sm:shadow-berry-soft">
       <TmaHeader
         v-if="game.state.screen !== 'splash'"
@@ -86,6 +94,7 @@ function handleReset() {
           v-else-if="game.state.screen === 'start'"
           :selected-stage="game.state.currentStage"
           :demo-unlocked-all="game.state.demoUnlockedAll"
+          :user-name="tg.userName.value"
           @start="handleStart"
           @start-guess="handleStartGuess"
           @unlock-demo="() => { game.unlockAllDemoStages(); tg.hapticImpact('light') }"
@@ -100,7 +109,7 @@ function handleReset() {
           @set-side="(s) => { game.setSide(s); tg.hapticSelect() }"
           @prev="() => { game.prevCard(); tg.hapticImpact('light') }"
           @next="() => { game.nextCard(); tg.hapticImpact('medium') }"
-          @timer-complete="() => tg.hapticImpact('heavy')"
+          @timer-complete="() => tg.hapticNotification('success')"
           @haptic="(s) => tg.hapticImpact(s)"
         />
 
@@ -108,6 +117,7 @@ function handleReset() {
           v-else
           @choose-stage="() => { game.goStart(); tg.hapticSelect() }"
           @replay="() => { game.resetGame(); game.startGame(1); tg.hapticImpact('medium') }"
+          @share="() => { tg.hapticImpact('light'); tg.shareBot() }"
         />
       </main>
     </div>
