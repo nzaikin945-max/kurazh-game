@@ -68,7 +68,7 @@ onMounted(async () => {
   scene.environment = envRT.texture
 
   camera = new THREE.PerspectiveCamera(34, (el.clientWidth || 500) / (el.clientHeight || 500), 0.1, 40)
-  camera.position.set(0, 0.25, 7.2)
+  camera.position.set(0, 0.22, 8.6)
 
   // Soft warm studio lighting complementing RoomEnvironment
   const hemi = new THREE.HemisphereLight('#FFFFFF', '#FAD2E1', 0.85)
@@ -141,14 +141,14 @@ onMounted(async () => {
 
     // Real Blender sculpted juicy raspberry!
     mainBerry = berryGltf.scene.clone(true)
-    mainBerry.scale.setScalar(0.86)
-    mainBerry.position.set(1.36, 1.08, 1.05)
+    mainBerry.scale.setScalar(0.84)
+    mainBerry.position.set(1.32, 0.94, 1.0)
     mainBerry.rotation.set(0.28, -0.35, -0.28)
     stageGroup.add(mainBerry)
 
     miniBerry = berryGltf.scene.clone(true)
-    miniBerry.scale.setScalar(0.52)
-    miniBerry.position.set(-1.58, -1.04, 0.92)
+    miniBerry.scale.setScalar(0.5)
+    miniBerry.position.set(-1.46, -0.98, 0.9)
     miniBerry.rotation.set(-0.2, 0.45, 0.34)
     stageGroup.add(miniBerry)
 
@@ -186,11 +186,11 @@ onMounted(async () => {
     if (cardShe) cardShe.position.y = -0.06 + Math.sin(t * 1.1 + 2.4) * 0.075
 
     if (mainBerry) {
-      mainBerry.position.y = 1.08 + Math.sin(t * 1.45) * 0.1
+      mainBerry.position.y = 0.94 + Math.sin(t * 1.45) * 0.08
       mainBerry.rotation.y = -0.35 + Math.sin(t * 0.55) * 0.28
     }
     if (miniBerry) {
-      miniBerry.position.y = -1.04 + Math.sin(t * 1.55 + 1.7) * 0.08
+      miniBerry.position.y = -0.98 + Math.sin(t * 1.55 + 1.7) * 0.07
       miniBerry.rotation.y = 0.45 + Math.cos(t * 0.5) * 0.25
     }
 

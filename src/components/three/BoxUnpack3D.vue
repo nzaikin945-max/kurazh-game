@@ -51,8 +51,8 @@ onMounted(async () => {
   scene.environment = envRT.texture
 
   camera = new THREE.PerspectiveCamera(34, (el.clientWidth || 460) / (el.clientHeight || 420), 0.1, 40)
-  camera.position.set(0.3, 1.85, 7.6)
-  camera.lookAt(0, 0.45, 0)
+  camera.position.set(0.35, 2.05, 9.6)
+  camera.lookAt(0, 0.55, 0)
 
   const hemi = new THREE.HemisphereLight('#FFFFFF', '#F9C4D6', 0.9)
   const key = new THREE.DirectionalLight('#FFFFFF', 1.45)
@@ -145,15 +145,15 @@ onMounted(async () => {
     }
 
     if (berry1) {
-      const s1 = Math.max(0.001, p * 0.56)
+      const s1 = Math.max(0.001, p * 0.54)
       berry1.scale.setScalar(s1)
-      berry1.position.set(-1.55 * p, 0.35 + p * 0.72 + Math.sin(t * 1.6) * 0.09, 1.05 * p)
+      berry1.position.set(-1.38 * p, 0.35 + p * 0.68 + Math.sin(t * 1.6) * 0.08, 1.0 * p)
       berry1.rotation.y = t * 0.7
     }
     if (berry2) {
-      const s2 = Math.max(0.001, p * 0.48)
+      const s2 = Math.max(0.001, p * 0.46)
       berry2.scale.setScalar(s2)
-      berry2.position.set(1.65 * p, 0.25 + p * 0.85 + Math.cos(t * 1.5) * 0.09, 0.9 * p)
+      berry2.position.set(1.46 * p, 0.25 + p * 0.78 + Math.cos(t * 1.5) * 0.08, 0.88 * p)
       berry2.rotation.y = -t * 0.65
     }
 
