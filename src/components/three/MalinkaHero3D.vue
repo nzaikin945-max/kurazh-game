@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { loadBerryGltf, loadBoxGltf } from './gltfCache'
 
 const containerRef = ref<HTMLElement | null>(null)
+const canvasHostRef = ref<HTMLElement | null>(null)
 const isReady = ref(false)
-const posterUrl = `${import.meta.env.BASE_URL}renders/berry-studio.png`
+const posterUrl = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
 
 let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene | null = null
@@ -39,6 +40,15 @@ function makeContactShadowTexture(): THREE.CanvasTexture {
   return t
 }
 
+function syncCamera(w: number, h: number) {
+  if (!camera) return
+  const aspect = w / Math.max(1, h)
+  const fit = aspect < 1.08 ? 1.08 / Math.max(0.68, aspect) : 1
+  camera.aspect = aspect
+  camera.position.set(0, 0.22, 8.6 * fit)
+  camera.updateProjectionMatrix()
+}
+
 function onPointerMove(e: PointerEvent) {
   const el = containerRef.value
   if (!el) return
@@ -49,15 +59,19 @@ function onPointerMove(e: PointerEvent) {
 
 onMounted(async () => {
   const el = containerRef.value
-  if (!el) return
+  const host = canvasHostRef.value
+  if (!el || !host) return
+
+  const initW = Math.max(120, el.clientWidth || 500)
+  const initH = Math.max(120, el.clientHeight || 440)
 
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.setSize(el.clientWidth || 500, el.clientHeight || 500)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2))
+    renderer.setSize(initW, initH)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.15
-    el.appendChild(renderer.domElement)
+    host.appendChild(renderer.domElement)
   } catch {
     return
   }
@@ -67,8 +81,8 @@ onMounted(async () => {
   envRT = pmrem.fromScene(new RoomEnvironment(), 0.04)
   scene.environment = envRT.texture
 
-  camera = new THREE.PerspectiveCamera(34, (el.clientWidth || 500) / (el.clientHeight || 500), 0.1, 40)
-  camera.position.set(0, 0.22, 8.6)
+  camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 40)
+  syncCamera(initW, initH)
 
   // Soft warm studio lighting complementing RoomEnvironment
   const hemi = new THREE.HemisphereLight('#FFFFFF', '#FAD2E1', 0.85)
@@ -93,7 +107,6 @@ onMounted(async () => {
   const stageGroup = new THREE.Group()
   scene.add(stageGroup)
 
-  const loader = new GLTFLoader()
   let cardHe: THREE.Object3D | null = null
   let cardShe: THREE.Object3D | null = null
   let cardMain: THREE.Object3D | null = null
@@ -101,11 +114,7 @@ onMounted(async () => {
   let miniBerry: THREE.Object3D | null = null
 
   try {
-    const [berryGltf, boxGltf] = await Promise.all([
-      loader.loadAsync(`${import.meta.env.BASE_URL}models/malinka_berry.glb`),
-      loader.loadAsync(`${import.meta.env.BASE_URL}models/malinka_box.glb`),
-    ])
-
+    const [berryGltf, boxGltf] = await Promise.all([loadBerryGltf(), loadBoxGltf()])
     if (disposed) return
 
     // Extract rounded textured cards from Blender box GLB (lying flat in XZ after glTF Y-up export -> rotate X=+90deg to face +Z)
@@ -162,8 +171,7 @@ onMounted(async () => {
     const w = Math.max(120, el.clientWidth)
     const h = Math.max(120, el.clientHeight)
     renderer.setSize(w, h)
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
+    syncCamera(w, h)
   })
   resizeObserver.observe(el)
 
@@ -216,13 +224,20 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="relative h-[400px] w-full sm:h-[490px] lg:h-[540px]">
-    <!-- Crisp Blender studio render shown smoothly while GLB initializes -->
+  <div ref="containerRef" class="relative h-[300px] w-full sm:h-[440px] lg:h-[540px]">
+    <div
+      ref="canvasHostRef"
+      class="h-full w-full transition-opacity duration-300"
+      :class="isReady ? 'opacity-100' : 'opacity-0'"
+    ></div>
+    <!-- Crisp WebP Blender studio render shown at 0ms while GLB initializes -->
     <img
-      v-if="!isReady"
       :src="posterUrl"
       alt="3D Малинка"
-      class="animate-float-slow pointer-events-none mx-auto h-full max-h-[380px] w-auto object-contain py-8"
+      fetchpriority="high"
+      decoding="async"
+      class="pointer-events-none absolute inset-0 m-auto max-h-[82%] w-auto object-contain transition-opacity duration-300"
+      :class="isReady ? 'opacity-0' : 'opacity-100'"
     />
   </div>
 </template>

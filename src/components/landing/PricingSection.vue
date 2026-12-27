@@ -3,7 +3,7 @@ import { ArrowRight, Check } from 'lucide-vue-next'
 import { PRICING_PLANS } from '@/data/landing'
 
 const appUrl = `${import.meta.env.BASE_URL}app/`
-const boxBeautyUrl = `${import.meta.env.BASE_URL}renders/box-open-beauty.png`
+const boxBeautyUrl = `${import.meta.env.BASE_URL}renders/box-open-beauty.webp`
 </script>
 
 <template>
@@ -16,7 +16,7 @@ const boxBeautyUrl = `${import.meta.env.BASE_URL}renders/box-open-beauty.png`
             :src="boxBeautyUrl"
             alt="Печатная подарочная коробка Малинка — 3D-визуализация"
             class="h-auto max-h-[340px] w-auto object-contain drop-shadow-[0_24px_36px_rgba(216,27,96,0.2)] transition-transform duration-500 hover:scale-[1.03]"
-            loading="lazy"
+            decoding="async"
           />
         </div>
 

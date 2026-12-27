@@ -33,6 +33,16 @@
       rel="stylesheet"
     />
 
+    <!-- Preload fast WebP 3D renders and shared GLB models -->
+    <link rel="preload" as="image" type="image/webp" href="/kurazh-game/renders/berry-studio.webp" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/kurazh-game/renders/token-1.webp" />
+    <link rel="preload" as="image" type="image/webp" href="/kurazh-game/renders/token-2.webp" />
+    <link rel="preload" as="image" type="image/webp" href="/kurazh-game/renders/token-3.webp" />
+    <link rel="preload" as="image" type="image/webp" href="/kurazh-game/renders/token-4.webp" />
+    <link rel="preload" as="image" type="image/webp" href="/kurazh-game/renders/token-5.webp" />
+    <link rel="preload" as="fetch" href="/kurazh-game/models/malinka_berry.glb" crossorigin />
+    <link rel="preload" as="fetch" href="/kurazh-game/models/malinka_box.glb" crossorigin />
+
     <script>
       if (window.location.hash === '#/app' || window.location.hash.startsWith('#/app/')) {
         window.location.replace('./app/')

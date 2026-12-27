@@ -6,7 +6,7 @@ import InteractiveCard from '@/components/shared/InteractiveCard.vue'
 import { DEMO_GUESS_CARD, DEMO_HE_CARD, DEMO_SHE_CARD } from '@/data/cards'
 
 const appUrl = `${import.meta.env.BASE_URL}app/`
-const berryImg = `${import.meta.env.BASE_URL}renders/berry-studio.png`
+const berryImg = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
 
 type DemoTab = 'guess' | 'she' | 'he'
 const activeTab = ref<DemoTab>('guess')

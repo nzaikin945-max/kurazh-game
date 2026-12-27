@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { loadBerryGltf, loadBoxGltf } from './gltfCache'
 
 const props = defineProps<{
   progress: number
 }>()
 
 const containerRef = ref<HTMLElement | null>(null)
+const canvasHostRef = ref<HTMLElement | null>(null)
 const isReady = ref(false)
-const posterUrl = `${import.meta.env.BASE_URL}renders/box-open-beauty.png`
+const posterUrl = `${import.meta.env.BASE_URL}renders/box-open-beauty.webp`
 
 let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene | null = null
@@ -30,17 +31,31 @@ watch(
   },
 )
 
+function syncCamera(w: number, h: number) {
+  if (!camera) return
+  const aspect = w / Math.max(1, h)
+  const fit = aspect < 1.08 ? 1.08 / Math.max(0.68, aspect) : 1
+  camera.aspect = aspect
+  camera.position.set(0.35, 1.95 * fit, 8.9 * fit)
+  camera.lookAt(0, 0.55, 0)
+  camera.updateProjectionMatrix()
+}
+
 onMounted(async () => {
   const el = containerRef.value
-  if (!el) return
+  const host = canvasHostRef.value
+  if (!el || !host) return
+
+  const initW = Math.max(120, el.clientWidth || 460)
+  const initH = Math.max(120, el.clientHeight || 380)
 
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.setSize(el.clientWidth || 460, el.clientHeight || 420)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2))
+    renderer.setSize(initW, initH)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.16
-    el.appendChild(renderer.domElement)
+    host.appendChild(renderer.domElement)
   } catch {
     return
   }
@@ -50,9 +65,8 @@ onMounted(async () => {
   envRT = pmrem.fromScene(new RoomEnvironment(), 0.04)
   scene.environment = envRT.texture
 
-  camera = new THREE.PerspectiveCamera(34, (el.clientWidth || 460) / (el.clientHeight || 420), 0.1, 40)
-  camera.position.set(0.35, 2.05, 9.6)
-  camera.lookAt(0, 0.55, 0)
+  camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 40)
+  syncCamera(initW, initH)
 
   const hemi = new THREE.HemisphereLight('#FFFFFF', '#F9C4D6', 0.9)
   const key = new THREE.DirectionalLight('#FFFFFF', 1.45)
@@ -64,7 +78,6 @@ onMounted(async () => {
   const root = new THREE.Group()
   scene.add(root)
 
-  const loader = new GLTFLoader()
   let lid: THREE.Object3D | null = null
   let cardHe: THREE.Object3D | null = null
   let cardMain: THREE.Object3D | null = null
@@ -73,17 +86,15 @@ onMounted(async () => {
   let berry2: THREE.Object3D | null = null
 
   try {
-    const [boxGltf, berryGltf] = await Promise.all([
-      loader.loadAsync(`${import.meta.env.BASE_URL}models/malinka_box.glb`),
-      loader.loadAsync(`${import.meta.env.BASE_URL}models/malinka_berry.glb`),
-    ])
+    const [boxGltf, berryGltf] = await Promise.all([loadBoxGltf(), loadBerryGltf()])
     if (disposed) return
 
-    root.add(boxGltf.scene)
-    lid = boxGltf.scene.getObjectByName('BoxLid') ?? null
-    cardHe = boxGltf.scene.getObjectByName('Card_He') ?? null
-    cardMain = boxGltf.scene.getObjectByName('Card_Main') ?? null
-    cardShe = boxGltf.scene.getObjectByName('Card_She') ?? null
+    const boxClone = boxGltf.scene.clone(true)
+    root.add(boxClone)
+    lid = boxClone.getObjectByName('BoxLid') ?? null
+    cardHe = boxClone.getObjectByName('Card_He') ?? null
+    cardMain = boxClone.getObjectByName('Card_Main') ?? null
+    cardShe = boxClone.getObjectByName('Card_She') ?? null
 
     berry1 = berryGltf.scene.clone(true)
     berry1.scale.setScalar(0.001)
@@ -103,8 +114,7 @@ onMounted(async () => {
     const w = Math.max(120, el.clientWidth)
     const h = Math.max(120, el.clientHeight)
     renderer.setSize(w, h)
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
+    syncCamera(w, h)
   })
   resizeObserver.observe(el)
 
@@ -113,7 +123,7 @@ onMounted(async () => {
     if (disposed) return
     rafId = window.requestAnimationFrame(animate)
     const t = clock.getElapsedTime()
-    currentP += (targetP - currentP) * 0.08
+    currentP += (targetP - currentP) * 0.18
     const p = currentP
 
     root.rotation.y = -0.32 + p * 0.42 + Math.sin(t * 0.48) * 0.08
@@ -176,12 +186,18 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="relative h-[370px] w-full sm:h-[430px]">
+  <div ref="containerRef" class="relative h-[275px] w-full sm:h-[380px] lg:h-[430px]">
+    <div
+      ref="canvasHostRef"
+      class="h-full w-full transition-opacity duration-300"
+      :class="isReady ? 'opacity-100' : 'opacity-0'"
+    ></div>
     <img
-      v-if="!isReady"
       :src="posterUrl"
       alt="3D коробка Малинка"
-      class="pointer-events-none mx-auto h-full w-auto object-contain p-4"
+      decoding="async"
+      class="pointer-events-none absolute inset-0 m-auto max-h-[86%] w-auto object-contain p-3 transition-opacity duration-300"
+      :class="isReady ? 'opacity-0' : 'opacity-100'"
     />
   </div>
 </template>

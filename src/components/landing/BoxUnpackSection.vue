@@ -49,8 +49,8 @@ function toggleBox() {
   const proxy = { v: unpackProgress.value }
   gsap.to(proxy, {
     v: target,
-    duration: 0.65,
-    ease: 'power3.inOut',
+    duration: 0.38,
+    ease: 'power2.out',
     overwrite: true,
     onUpdate: () => {
       unpackProgress.value = proxy.v
@@ -63,9 +63,9 @@ onMounted(() => {
   ctx = gsap.context(() => {
     ScrollTrigger.create({
       trigger: sectionRef.value,
-      start: 'top 80%',
-      end: 'center 35%',
-      scrub: 0.7,
+      start: 'top 85%',
+      end: 'top 38%',
+      scrub: 0.3,
       onUpdate: (self) => {
         if (!manualOverride.value) {
           unpackProgress.value = Math.max(0.15, self.progress)

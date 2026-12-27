@@ -1,20 +1,34 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import gsap from 'gsap'
 import { Flame, Sparkles } from 'lucide-vue-next'
 import { getCardById } from '@/data/cards'
 import { STAGES } from '@/data/stages'
 import { ROLE_SHORT_LABELS } from '@/types/game'
 
+const base = import.meta.env.BASE_URL
 const sliderRaw = ref(1)
 const smoothLevel = ref(1)
+const textRef = ref<HTMLElement | null>(null)
+const cardBodyRef = ref<HTMLElement | null>(null)
+
 let smoothTween: gsap.core.Tween | null = null
 let rawTween: gsap.core.Tween | null = null
 
 const activeStageIndex = computed(() => Math.min(5, Math.max(1, Math.round(smoothLevel.value))))
 const activeStage = computed(() => STAGES[activeStageIndex.value - 1] ?? STAGES[0])
-const sampleCard = computed(() => getCardById(activeStage.value.sampleCardId))
-const tokenUrl = computed(() => `${import.meta.env.BASE_URL}renders/token-${activeStage.value.id}.png`)
+const stageCards = STAGES.map((stage) => ({ stage, card: getCardById(stage.sampleCardId) }))
+
+watch(activeStageIndex, () => {
+  const targets = [textRef.value, cardBodyRef.value].filter((el): el is HTMLElement => Boolean(el))
+  if (targets.length) {
+    gsap.fromTo(
+      targets,
+      { opacity: 0.72, y: 4 },
+      { opacity: 1, y: 0, duration: 0.16, ease: 'power2.out', overwrite: true },
+    )
+  }
+})
 
 function parseHex(hex: string): [number, number, number] {
   const clean = hex.replace('#', '')
@@ -49,13 +63,13 @@ function selectStage(id: number) {
   smoothTween?.kill()
   rawTween = gsap.to(sliderRaw, {
     value: id,
-    duration: 0.55,
+    duration: 0.48,
     ease: 'power3.out',
     overwrite: true,
   })
   smoothTween = gsap.to(smoothLevel, {
     value: id,
-    duration: 0.55,
+    duration: 0.48,
     ease: 'power3.out',
     overwrite: true,
   })
@@ -77,13 +91,6 @@ const sliderTrackBg = computed(() => {
   return `linear-gradient(90deg, #D81B60 0%, #D81B60 ${pct}%, rgba(27,16,24,0.14) ${pct}%)`
 })
 
-onMounted(() => {
-  STAGES.forEach((s) => {
-    const img = new Image()
-    img.src = `${import.meta.env.BASE_URL}renders/token-${s.id}.png`
-  })
-})
-
 onUnmounted(() => {
   smoothTween?.kill()
   rawTween?.kill()
@@ -92,43 +99,70 @@ onUnmounted(() => {
 
 <template>
   <section
-    class="relative overflow-hidden py-20 sm:py-28"
+    class="relative overflow-hidden py-14 sm:py-20 lg:py-28"
     :style="sectionStyle"
   >
     <!-- Subtle giant editorial watermark number -->
-    <Transition name="flavor-fade" mode="out-in">
-      <span
-        :key="activeStage.code"
-        class="pointer-events-none absolute -bottom-10 right-6 select-none font-serif-italic text-[210px] font-semibold leading-none text-white/35 sm:text-[280px]"
-        aria-hidden="true"
-      >
-        {{ activeStage.code }}
-      </span>
-    </Transition>
+    <span
+      class="pointer-events-none absolute -bottom-10 right-6 select-none font-serif-italic text-[180px] font-semibold leading-none text-white/35 sm:text-[240px] lg:text-[280px]"
+      aria-hidden="true"
+    >
+      {{ activeStage.code }}
+    </span>
 
     <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="grid items-center gap-10 lg:grid-cols-12">
-        <!-- Left Slider Controls -->
+      <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
+        <!-- Left Slider Controls (+ mobile side-by-side 3D token showcase) -->
         <div class="lg:col-span-5">
-          <p class="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-berry shadow-sm">
-            <Flame class="h-3.5 w-3.5" />
-            <span>Выбери спелость вечера</span>
-          </p>
-
-          <Transition name="flavor-fade" mode="out-in">
-            <div :key="activeStage.id">
-              <h2 class="mt-4 text-3xl font-extrabold leading-tight text-plum-ink sm:text-[42px]">
-                {{ activeStage.code }} · {{ activeStage.moodLabel }}
-              </h2>
-
-              <p class="mt-3 max-w-md text-base leading-relaxed text-plum-ink/80">
-                {{ activeStage.subtitle }}
+          <div class="flex items-center justify-between gap-3.5">
+            <div class="min-w-0 flex-1">
+              <p class="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-berry shadow-sm sm:px-3.5 sm:py-1.5 sm:text-[11px]">
+                <Flame class="h-3.5 w-3.5" />
+                <span>Выбери спелость</span>
               </p>
-            </div>
-          </Transition>
 
-          <!-- Continuous Range slider -->
-          <div class="mt-8 max-w-md">
+              <div ref="textRef" class="grid">
+                <div
+                  v-for="item in stageCards"
+                  :key="item.stage.id"
+                  class="col-start-1 row-start-1"
+                  :class="activeStage.id === item.stage.id ? 'opacity-100' : 'invisible pointer-events-none select-none'"
+                  :aria-hidden="activeStage.id !== item.stage.id"
+                >
+                  <h2 class="mt-3 text-2xl font-extrabold leading-tight text-plum-ink sm:mt-4 sm:text-3xl lg:text-[42px]">
+                    {{ item.stage.code }} · {{ item.stage.moodLabel }}
+                  </h2>
+
+                  <p class="mt-2 max-w-md text-sm leading-relaxed text-plum-ink/80 sm:mt-3 sm:text-base">
+                    {{ item.stage.subtitle }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mobile / Tablet compact frosted 3D token tile (always mounted, instant swap) -->
+            <div
+              class="animate-float-slow grid h-28 w-28 shrink-0 place-items-center rounded-[26px] border border-white/85 bg-white/60 p-2.5 shadow-berry-soft backdrop-blur-sm sm:h-32 sm:w-32 lg:hidden"
+            >
+              <img
+                v-for="s in STAGES"
+                :key="s.id"
+                :src="`${base}renders/token-${s.id}.webp`"
+                :alt="s.title"
+                decoding="async"
+                fetchpriority="high"
+                class="col-start-1 row-start-1 h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(216,27,96,0.24)] transition-[opacity,transform] duration-150 ease-out"
+                :class="
+                  activeStage.id === s.id
+                    ? 'scale-100 opacity-100'
+                    : 'pointer-events-none scale-75 opacity-0'
+                "
+              />
+            </div>
+          </div>
+
+          <!-- Continuous Range slider + single-row 5-column selector -->
+          <div class="mt-6 max-w-lg sm:mt-8">
             <input
               :value="sliderRaw"
               type="range"
@@ -140,89 +174,92 @@ onUnmounted(() => {
               aria-label="Уровень спелости вечера"
               @input="onSliderInput"
             />
-            <div class="mt-4 flex flex-wrap gap-2">
+            <div class="mt-4 grid grid-cols-5 gap-1.5 sm:gap-2">
               <button
                 v-for="s in STAGES"
                 :key="s.id"
                 type="button"
-                class="rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200"
+                class="flex flex-col items-center justify-center rounded-2xl px-1 py-2 text-center transition-all duration-150"
                 :class="
                   activeStageIndex === s.id
                     ? 'bg-berry text-white shadow-sm'
-                    : 'bg-white/75 text-plum-ink/80 hover:bg-white'
+                    : 'bg-white/80 text-plum-ink/85 hover:bg-white'
                 "
                 @click="selectStage(s.id)"
               >
-                {{ s.code }} {{ s.title }}
+                <span
+                  class="font-mono text-[10px] font-bold"
+                  :class="activeStageIndex === s.id ? 'text-white/85' : 'text-berry'"
+                >
+                  {{ s.code }}
+                </span>
+                <span class="mt-0.5 w-full truncate text-[11px] font-extrabold sm:text-xs">
+                  {{ s.title }}
+                </span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Right Blender 3D Token (larger & shifted left) + Live Morphing Card -->
+        <!-- Right Desktop Large Blender 3D Token Stack + Live Sample Card -->
         <div class="relative flex flex-col items-center justify-center gap-4 lg:col-span-7 lg:flex-row lg:items-center lg:justify-end lg:gap-7">
           <div
-            class="z-20 flex h-48 w-48 shrink-0 items-center justify-center sm:h-56 sm:w-56 lg:-ml-8 lg:h-64 lg:w-64"
+            class="animate-float-slow hidden shrink-0 place-items-center lg:-ml-8 lg:grid lg:h-64 lg:w-64"
           >
-            <Transition name="flavor-fade" mode="out-in">
-              <img
-                :key="activeStage.id"
-                :src="tokenUrl"
-                :alt="activeStage.title"
-                class="animate-float-slow h-full w-full object-contain drop-shadow-[0_18px_28px_rgba(216,27,96,0.28)]"
-              />
-            </Transition>
+            <img
+              v-for="s in STAGES"
+              :key="s.id"
+              :src="`${base}renders/token-${s.id}.webp`"
+              :alt="s.title"
+              decoding="async"
+              fetchpriority="high"
+              class="col-start-1 row-start-1 h-full w-full object-contain drop-shadow-[0_16px_26px_rgba(216,27,96,0.26)] transition-[opacity,transform] duration-150 ease-out"
+              :class="
+                activeStage.id === s.id
+                  ? 'scale-100 opacity-100'
+                  : 'pointer-events-none scale-75 opacity-0'
+              "
+            />
           </div>
 
           <div
-            class="w-full max-w-[370px] rounded-[30px] border-2 border-white bg-white/95 p-7 shadow-berry backdrop-blur-sm"
+            class="w-full max-w-[380px] rounded-[28px] border-2 border-white bg-white/95 p-5 shadow-berry backdrop-blur-sm sm:p-7 lg:max-w-[370px]"
           >
-            <Transition name="flavor-fade" mode="out-in">
-              <div :key="sampleCard.id">
+            <div ref="cardBodyRef" class="grid">
+              <div
+                v-for="item in stageCards"
+                :key="item.stage.id"
+                class="col-start-1 row-start-1 flex flex-col"
+                :class="activeStage.id === item.stage.id ? 'opacity-100' : 'invisible pointer-events-none select-none'"
+                :aria-hidden="activeStage.id !== item.stage.id"
+              >
                 <div class="flex items-center justify-between gap-2">
                   <span class="rounded-full bg-berry-soft px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-berry">
-                    {{ ROLE_SHORT_LABELS[sampleCard.role] }}
+                    {{ ROLE_SHORT_LABELS[item.card.role] }}
                   </span>
                   <span class="font-mono text-xs text-plum-secondary">
-                    Глава {{ activeStage.code }} / 05
+                    Глава {{ item.stage.code }} / 05
                   </span>
                 </div>
 
-                <h3 class="mt-5 text-2xl font-extrabold text-plum-ink">
-                  {{ sampleCard.title }}
+                <h3 class="mt-4 text-xl font-extrabold text-plum-ink sm:mt-5 sm:text-2xl">
+                  {{ item.card.title }}
                 </h3>
-                <p class="mt-3 text-[15px] leading-relaxed text-plum-secondary">
-                  {{ sampleCard.prompt }}
+                <p class="mt-2.5 text-sm leading-relaxed text-plum-secondary sm:mt-3 sm:text-[15px]">
+                  {{ item.card.prompt }}
                 </p>
 
-                <div class="mt-6 flex items-start gap-2.5 rounded-2xl border border-tip-border bg-tip-bg p-3.5 text-xs text-tip-ink">
-                  <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-                  <span>{{ sampleCard.sashaTip }}</span>
+                <div class="mt-auto pt-5 sm:pt-6">
+                  <div class="flex items-start gap-2.5 rounded-2xl border border-tip-border bg-tip-bg p-3 text-xs text-tip-ink sm:p-3.5">
+                    <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                    <span>{{ item.card.sashaTip }}</span>
+                  </div>
                 </div>
               </div>
-            </Transition>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.flavor-fade-enter-active,
-.flavor-fade-leave-active {
-  transition:
-    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.flavor-fade-enter-from {
-  opacity: 0;
-  transform: translateY(8px) scale(0.97);
-}
-
-.flavor-fade-leave-to {
-  opacity: 0;
-  transform: translateY(-6px) scale(0.98);
-}
-</style>

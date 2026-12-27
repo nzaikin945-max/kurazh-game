@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { BRAND } from '@/config/brand'
 
-const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.png`
+const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
 </script>
 
 <template>

@@ -9,7 +9,7 @@ const props = defineProps<{
   demoUnlockedAll: boolean
 }>()
 
-const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.png`
+const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
 
 const emit = defineEmits<{
   start: [stageId: StageId]
