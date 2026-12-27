@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { BRAND } from '@/config/brand'
 
-const faviconUrl = `${import.meta.env.BASE_URL}favicon.svg`
+const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.png`
 </script>
 
 <template>
   <section class="flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-blush via-[#FFF0F6] to-blush px-6 text-center">
-    <div class="animate-pulse-spark flex h-24 w-24 items-center justify-center rounded-[30px] bg-white shadow-berry">
+    <div class="animate-pulse-spark flex h-28 w-28 items-center justify-center rounded-[34px] bg-white shadow-berry">
       <img
-        :src="faviconUrl"
+        :src="berryUrl"
         :alt="BRAND.name"
-        class="h-16 w-16"
+        class="h-24 w-24 object-contain drop-shadow-[0_10px_18px_rgba(216,27,96,0.28)]"
       />
     </div>
     <h1 class="mt-7 text-2xl font-extrabold text-plum-ink">

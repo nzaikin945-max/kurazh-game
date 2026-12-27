@@ -4,14 +4,14 @@ const emit = defineEmits<{
   chooseStage: []
 }>()
 
-const faviconUrl = `${import.meta.env.BASE_URL}favicon.svg`
+const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.png`
 </script>
 
 <template>
   <section class="flex flex-1 flex-col justify-between gap-10 bg-gradient-to-b from-blush via-[#FFF0F6] to-blush px-6 pb-8 pt-16 text-center">
     <div class="my-auto">
-      <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-[26px] bg-white shadow-berry">
-        <img :src="faviconUrl" alt="" class="h-12 w-12" />
+      <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-[30px] bg-white shadow-berry">
+        <img :src="berryUrl" alt="Малинка" class="h-20 w-20 object-contain" />
       </div>
       <p class="mt-6 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-berry">
         Все пять глав пройдены

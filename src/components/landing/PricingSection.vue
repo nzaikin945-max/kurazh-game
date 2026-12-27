@@ -1,13 +1,52 @@
 <script setup lang="ts">
-import { Check } from 'lucide-vue-next'
+import { ArrowRight, Check } from 'lucide-vue-next'
 import { PRICING_PLANS } from '@/data/landing'
 
 const appUrl = `${import.meta.env.BASE_URL}app/`
+const boxBeautyUrl = `${import.meta.env.BASE_URL}renders/box-open-beauty.png`
 </script>
 
 <template>
-  <section id="pricing" class="bg-gradient-to-b from-blush-soft/70 to-blush py-20 sm:py-28">
+  <section id="pricing" class="bg-gradient-to-b from-blush-soft/75 to-blush py-20 sm:py-28">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <!-- Physical Collector Edition Highlight Banner with Real Blender Render -->
+      <div class="mb-16 grid items-center gap-8 rounded-[32px] border border-blush-border bg-white p-7 shadow-berry sm:p-10 lg:grid-cols-12">
+        <div class="flex justify-center lg:col-span-6">
+          <img
+            :src="boxBeautyUrl"
+            alt="Печатная подарочная коробка Малинка — 3D-визуализация"
+            class="h-auto max-h-[340px] w-auto object-contain drop-shadow-[0_24px_36px_rgba(216,27,96,0.2)] transition-transform duration-500 hover:scale-[1.03]"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="lg:col-span-6">
+          <span class="inline-flex rounded-full bg-berry-soft px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-berry">
+            Скоро в печати · предзаказ
+          </span>
+          <h2 class="mt-4 text-2xl font-extrabold leading-tight text-plum-ink sm:text-[36px]">
+            Есть отдельная <span class="font-serif-italic font-semibold text-berry">печатная коробка</span>
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-plum-secondary">
+            Плотные скруглённые карты, бархатистая бело-розовая коробка с золотым кантом и свежий
+            повод убрать телефоны подальше на целый вечер.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              :href="appUrl"
+              class="btn-berry inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-sm font-bold"
+            >
+              <span>Попробовать онлайн сначала</span>
+              <ArrowRight class="h-4 w-4" />
+            </a>
+            <span class="font-mono text-xs text-plum-secondary">
+              35 карт · 5 глав · цифровой доступ в подарок
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing Grid -->
       <div class="mx-auto max-w-2xl text-center">
         <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-berry">
           Доступ
@@ -16,7 +55,7 @@ const appUrl = `${import.meta.env.BASE_URL}app/`
           Начните бесплатно. <span class="font-serif-italic font-semibold text-berry">Дальше — по желанию</span>
         </h2>
         <p class="mt-3 text-base text-plum-secondary">
-          Никаких скрытых списаний и автопродления. Цены для предзаказа можно изменить в конфиге.
+          Никаких скрытых списаний и автопродления. Цены помечены как заглушки в конфиге.
         </p>
       </div>
 

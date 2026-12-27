@@ -9,7 +9,7 @@ const props = defineProps<{
   demoUnlockedAll: boolean
 }>()
 
-const faviconUrl = `${import.meta.env.BASE_URL}favicon.svg`
+const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.png`
 
 const emit = defineEmits<{
   start: [stageId: StageId]
@@ -26,12 +26,14 @@ function isUnlocked(id: StageId): boolean {
 <template>
   <section class="flex flex-1 flex-col justify-between gap-6 bg-gradient-to-b from-blush via-[#FFF2F7] to-blush px-5 pb-7 pt-6">
     <div>
-      <div class="flex items-center gap-3">
-        <img
-          :src="faviconUrl"
-          :alt="BRAND.name"
-          class="h-12 w-12 rounded-2xl shadow-sm"
-        />
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white shadow-berry-soft">
+          <img
+            :src="berryUrl"
+            :alt="BRAND.name"
+            class="h-12 w-12 object-contain"
+          />
+        </div>
         <div>
           <h1 class="text-2xl font-extrabold leading-tight text-plum-ink">
             Во что играем?
@@ -42,7 +44,7 @@ function isUnlocked(id: StageId): boolean {
         </div>
       </div>
 
-      <!-- Mode quick cards (inspired by video 0) -->
+      <!-- Mode quick cards -->
       <div class="mt-6 grid grid-cols-2 gap-3">
         <button
           type="button"
@@ -77,7 +79,6 @@ function isUnlocked(id: StageId): boolean {
         </button>
       </div>
 
-      <!-- Unlock all button for reviewers -->
       <button
         v-if="!demoUnlockedAll"
         type="button"
