@@ -4,132 +4,87 @@ import { Pause, Play, RotateCcw } from 'lucide-vue-next'
 import { useSilenceTimer } from '@/composables/useSilenceTimer'
 
 interface Props {
-  initialSeconds?: 30 | 45 | 60
-  compact?: boolean
-  presets?: readonly number[]
+  seconds: 30 | 45 | 60
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  initialSeconds: 45,
-  compact: false,
-  presets: () => [30, 45, 60],
-})
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
-  complete: [seconds: number]
+  complete: []
 }>()
 
 const timer = useSilenceTimer({
-  initialSeconds: props.initialSeconds,
-  onComplete: () => emit('complete', timer.duration.value),
+  initialSeconds: props.seconds,
+  onComplete: () => emit('complete'),
 })
 
 watch(
-  () => props.initialSeconds,
-  (val) => {
-    timer.reset(val)
-  },
+  () => props.seconds,
+  (val) => timer.reset(val),
 )
 
-const radius = computed(() => (props.compact ? 58 : 78))
-const viewSize = computed(() => (props.compact ? 140 : 184))
-const circumference = computed(() => 2 * Math.PI * radius.value)
-const strokeOffset = computed(() => circumference.value * (1 - timer.progress.value))
-
-const statusLabel = computed(() => {
-  if (timer.isFinished.value) return 'Пауза выдержана'
-  if (timer.isRunning.value) return 'Только взгляд. Без слов'
-  return 'Готово к старту'
-})
+const size = 96
+const radius = 42
+const circumference = 2 * Math.PI * radius
+const strokeOffset = computed(() => circumference * (1 - timer.progress.value))
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-4">
-    <!-- Preset pills -->
-    <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] p-1">
-      <button
-        v-for="sec in presets"
-        :key="sec"
-        type="button"
-        class="min-h-[34px] rounded-full px-3.5 font-mono text-xs font-medium transition-colors"
-        :class="
-          timer.duration.value === sec
-            ? 'bg-amber-kurazh/20 text-amber-bright border border-amber-kurazh/45'
-            : 'text-ink-secondary hover:text-ink-primary border border-transparent'
-        "
-        @click="timer.reset(sec)"
-      >
-        {{ sec }} сек
-      </button>
-    </div>
-
-    <!-- Circular SVG ring -->
-    <div
-      class="relative flex items-center justify-center"
-      :style="{ width: `${viewSize}px`, height: `${viewSize}px` }"
-    >
-      <svg
-        :width="viewSize"
-        :height="viewSize"
-        :viewBox="`0 0 ${viewSize} ${viewSize}`"
-        class="-rotate-90"
-        aria-hidden="true"
-      >
+  <div
+    class="flex items-center justify-center gap-5 rounded-2xl border border-white/[0.08] bg-[#101013] px-5 py-4"
+    @click.stop
+  >
+    <div class="relative flex h-[96px] w-[96px] shrink-0 items-center justify-center">
+      <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" class="-rotate-90" aria-hidden="true">
         <circle
-          :cx="viewSize / 2"
-          :cy="viewSize / 2"
+          :cx="size / 2"
+          :cy="size / 2"
           :r="radius"
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
-          :stroke-width="compact ? 6 : 8"
+          stroke="rgba(255,255,255,0.09)"
+          stroke-width="3"
         />
         <circle
-          :cx="viewSize / 2"
-          :cy="viewSize / 2"
+          :cx="size / 2"
+          :cy="size / 2"
           :r="radius"
           fill="none"
-          :stroke="timer.isFinished.value ? '#F59E0B' : '#E11D48'"
-          :stroke-width="compact ? 6 : 8"
+          stroke="#B91C3C"
+          stroke-width="3"
           stroke-linecap="round"
           :stroke-dasharray="circumference"
           :stroke-dashoffset="strokeOffset"
           class="transition-[stroke-dashoffset] duration-700 ease-linear"
         />
       </svg>
-
-      <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span
-          class="font-mono font-semibold tracking-tight text-ink-primary"
-          :class="compact ? 'text-2xl' : 'text-4xl'"
-        >
-          {{ timer.formattedTime.value }}
-        </span>
-        <span class="mt-1 max-w-[116px] text-[11px] leading-tight text-ink-muted">
-          {{ statusLabel }}
-        </span>
-      </div>
+      <span class="absolute font-mono text-lg font-medium text-ink-primary">
+        {{ timer.formattedTime.value }}
+      </span>
     </div>
 
-    <!-- Controls -->
-    <div class="flex items-center gap-2.5">
-      <button
-        type="button"
-        class="btn-crimson inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold"
-        @click="timer.toggle"
-      >
-        <Pause v-if="timer.isRunning.value" class="h-4 w-4" />
-        <Play v-else class="h-4 w-4" />
-        <span>{{ timer.isRunning.value ? 'Пауза' : timer.isFinished.value ? 'Ещё раз' : 'Держать тишину' }}</span>
-      </button>
-
-      <button
-        type="button"
-        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-ink-secondary transition-colors hover:border-white/25 hover:text-ink-primary"
-        aria-label="Сбросить таймер"
-        @click="timer.reset()"
-      >
-        <RotateCcw class="h-4 w-4" />
-      </button>
+    <div class="flex flex-col items-start gap-2.5">
+      <p class="text-xs text-ink-secondary">
+        {{ timer.isFinished.value ? 'Пауза завершена' : timer.isRunning.value ? 'Идёт отсчёт' : `${seconds} секунд без слов` }}
+      </p>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="btn-wine inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold"
+          @click.stop="timer.toggle"
+        >
+          <Pause v-if="timer.isRunning.value" class="h-3.5 w-3.5" />
+          <Play v-else class="h-3.5 w-3.5" />
+          <span>{{ timer.isRunning.value ? 'Пауза' : timer.isFinished.value ? 'Ещё раз' : 'Запустить' }}</span>
+        </button>
+        <button
+          type="button"
+          class="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-white/10 text-ink-secondary transition-colors hover:border-white/25 hover:text-ink-primary"
+          aria-label="Сбросить таймер"
+          @click.stop="timer.reset()"
+        >
+          <RotateCcw class="h-3.5 w-3.5" />
+        </button>
+      </div>
     </div>
   </div>
 </template>

@@ -25,12 +25,8 @@ interface TelegramWebApp {
   close: () => void
   setHeaderColor?: (color: string) => void
   setBackgroundColor?: (color: string) => void
-  enableClosingConfirmation?: () => void
-  disableClosingConfirmation?: () => void
   HapticFeedback?: TelegramHapticFeedback
   BackButton?: TelegramBackButton
-  openTelegramLink?: (url: string) => void
-  switchInlineQuery?: (query: string) => void
 }
 
 declare global {
@@ -43,8 +39,6 @@ declare global {
 
 export function useTelegramWebApp() {
   const isTelegram = ref(false)
-  const platform = ref('web')
-
   let currentBackHandler: (() => void) | null = null
 
   function getWebApp(): TelegramWebApp | null {
@@ -58,15 +52,14 @@ export function useTelegramWebApp() {
 
     const insideTg = Boolean(wa.initData && wa.initData.length > 0)
     isTelegram.value = insideTg
-    platform.value = wa.platform || (insideTg ? 'telegram' : 'web')
 
     try {
       wa.ready()
       wa.expand()
-      wa.setHeaderColor?.('#09090B')
-      wa.setBackgroundColor?.('#09090B')
+      wa.setHeaderColor?.('#0C0C0E')
+      wa.setBackgroundColor?.('#0C0C0E')
     } catch {
-      // Safe fallback in browser preview
+      // Browser fallback
     }
   }
 
@@ -82,28 +75,9 @@ export function useTelegramWebApp() {
     }
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       try {
-        navigator.vibrate(style === 'heavy' ? 28 : style === 'medium' ? 16 : 9)
+        navigator.vibrate(style === 'heavy' ? 24 : style === 'medium' ? 14 : 8)
       } catch {
-        // Vibration blocked
-      }
-    }
-  }
-
-  function hapticNotify(type: 'success' | 'warning' | 'error' = 'success') {
-    const wa = getWebApp()
-    if (wa?.HapticFeedback && isTelegram.value) {
-      try {
-        wa.HapticFeedback.notificationOccurred(type)
-        return
-      } catch {
-        // Fallback below
-      }
-    }
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      try {
-        navigator.vibrate(type === 'success' ? [14, 45, 22] : 18)
-      } catch {
-        // Vibration blocked
+        // Ignore if blocked
       }
     }
   }
@@ -115,7 +89,7 @@ export function useTelegramWebApp() {
         wa.HapticFeedback.selectionChanged()
         return
       } catch {
-        // Fallback
+        // Fallback below
       }
     }
     hapticImpact('light')
@@ -138,28 +112,8 @@ export function useTelegramWebApp() {
         wa.BackButton.hide()
       }
     } catch {
-      // Safe fallback
+      // Browser fallback
     }
-  }
-
-  async function shareText(title: string, text: string, url: string): Promise<'shared' | 'copied' | 'failed'> {
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title, text, url })
-        return 'shared'
-      } catch {
-        // User cancelled or unsupported; fallback to clipboard
-      }
-    }
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      try {
-        await navigator.clipboard.writeText(`${text}\n${url}`)
-        return 'copied'
-      } catch {
-        return 'failed'
-      }
-    }
-    return 'failed'
   }
 
   onMounted(init)
@@ -169,12 +123,9 @@ export function useTelegramWebApp() {
 
   return {
     isTelegram,
-    platform,
     init,
     hapticImpact,
-    hapticNotify,
     hapticSelect,
     setBackButton,
-    shareText,
   }
 }

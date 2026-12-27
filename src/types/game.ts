@@ -9,20 +9,18 @@ export type ActiveSide = 'he' | 'she'
 
 export const CARD_TYPES = {
   question: 'question',
-  microstep: 'microstep',
-  silence: 'silence',
-  provocation: 'provocation',
-  touch: 'touch',
+  action: 'action',
+  choice: 'choice',
+  pause: 'pause',
 } as const
 
 export type CardType = (typeof CARD_TYPES)[keyof typeof CARD_TYPES]
 
 export const CARD_TYPE_LABELS: Record<CardType, string> = {
   question: 'Вопрос',
-  microstep: 'Микрошаг',
-  silence: 'Тишина',
-  provocation: 'Провокация',
-  touch: 'Прикосновение',
+  action: 'Действие',
+  choice: 'Выбор',
+  pause: 'Пауза',
 }
 
 export const ROLE_LABELS: Record<PlayerRole, string> = {
@@ -41,9 +39,8 @@ export interface GameCard {
   type: CardType
   title: string
   prompt: string
-  hint: string
+  cue: string
   timerSeconds: 30 | 45 | 60 | null
-  heatPoints: number
   isDemo: boolean
 }
 
@@ -52,21 +49,14 @@ export interface HiddenMission {
   role: ActiveSide
   title: string
   objective: string
-  rewardPoints: number
 }
 
 export interface StageMeta {
   id: StageId
   code: string
   title: string
-  shortTitle: string
   subtitle: string
-  heatLabel: string
-  heatPercent: number
-  examplePrompt: string
   isFree: boolean
-  accentColor: string
-  bgTint: string
 }
 
 export type TmaScreen = 'start' | 'game' | 'summary'
@@ -79,15 +69,10 @@ export interface PersistedGameState {
   demoUnlockedAll: boolean
   completedCardIds: string[]
   skippedCardIds: string[]
-  completedMissionIds: string[]
-  kurazhScore: number
-  timerSessionsDone: number
-  startedAt: number | null
 }
 
 export interface LegalDocContent {
-  id: 'rules' | 'consent' | 'privacy'
+  id: 'rules' | 'privacy'
   title: string
-  badge: string
   paragraphs: string[]
 }

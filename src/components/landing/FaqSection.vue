@@ -11,45 +11,38 @@ function toggle(id: string) {
 </script>
 
 <template>
-  <section id="faq" class="relative z-10 py-20 sm:py-28">
-    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-      <div class="reveal-item text-center">
-        <p class="font-mono text-xs uppercase tracking-[0.16em] text-amber-bright">
-          Вопросы
-        </p>
-        <h2 class="mt-3 font-display text-2xl font-bold leading-tight text-ink-primary sm:text-4xl">
-          Ответы до запуска
-        </h2>
-      </div>
+  <section id="faq" class="border-t border-white/[0.08] py-20 sm:py-28">
+    <div class="mx-auto max-w-5xl px-5 sm:px-8">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <p class="font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
+            Вопросы
+          </p>
+          <h2 class="mt-3 text-2xl font-semibold leading-tight text-ink-primary sm:text-[32px]">
+            Коротко о главном
+          </h2>
+        </div>
 
-      <div class="reveal-item mt-10 space-y-3">
-        <div
-          v-for="item in FAQ_ITEMS"
-          :key="item.id"
-          class="overflow-hidden rounded-2xl border transition-colors"
-          :class="
-            openId === item.id
-              ? 'border-crimson/40 bg-surface'
-              : 'border-white/[0.08] bg-surface/65 hover:border-white/15'
-          "
-        >
-          <button
-            type="button"
-            class="flex min-h-[60px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ink-primary sm:px-6 sm:text-base"
-            :aria-expanded="openId === item.id"
-            @click="toggle(item.id)"
-          >
-            <span>{{ item.question }}</span>
-            <ChevronDown
-              class="h-5 w-5 shrink-0 text-ink-muted transition-transform duration-300"
-              :class="{ 'rotate-180 text-crimson-text': openId === item.id }"
-            />
-          </button>
+        <div class="divide-y divide-white/[0.08] border-y border-white/[0.08] lg:col-span-8">
+          <div v-for="item in FAQ_ITEMS" :key="item.id">
+            <button
+              type="button"
+              class="flex min-h-[60px] w-full items-center justify-between gap-4 py-4 text-left text-sm font-medium text-ink-primary sm:text-[15px]"
+              :aria-expanded="openId === item.id"
+              @click="toggle(item.id)"
+            >
+              <span>{{ item.question }}</span>
+              <ChevronDown
+                class="h-4 w-4 shrink-0 text-ink-secondary transition-transform duration-200"
+                :class="{ 'rotate-180 text-ink-primary': openId === item.id }"
+              />
+            </button>
 
-          <div v-if="openId === item.id" class="border-t border-white/[0.06] px-5 pb-5 pt-3 sm:px-6">
-            <p class="text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
-              {{ item.answer }}
-            </p>
+            <div v-if="openId === item.id" class="pb-5 pr-8">
+              <p class="text-sm leading-relaxed text-ink-secondary">
+                {{ item.answer }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
