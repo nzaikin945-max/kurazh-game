@@ -40,7 +40,7 @@ const boxBeautyUrl = `${import.meta.env.BASE_URL}renders/box-open-beauty.png`
               <ArrowRight class="h-4 w-4" />
             </a>
             <span class="font-mono text-xs text-plum-secondary">
-              35 карт · 5 глав · цифровой доступ в подарок
+              35 карт · 5 глав
             </span>
           </div>
         </div>

@@ -13,7 +13,7 @@ const activeDoc = ref<LegalDocContent | null>(null)
 onMounted(async () => {
   try {
     qrDataUrl.value = await QRCode.toDataURL(BRAND.appUrl, {
-      width: 190,
+      width: 288,
       margin: 2,
       color: {
         dark: '#1B1018',
@@ -35,8 +35,8 @@ function openDoc(key: 'rules' | 'privacy') {
   <footer class="bg-gradient-to-b from-[#FFE6F0] to-[#FDD6E5] pb-12 pt-20 sm:pt-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <!-- Juicy Finale CTA Card -->
-      <div class="flex flex-col items-center justify-between gap-10 rounded-[32px] bg-white p-8 shadow-berry sm:flex-row sm:p-12">
-        <div class="max-w-lg text-center sm:text-left">
+      <div class="flex flex-col items-center justify-between gap-8 rounded-[32px] bg-white p-7 shadow-berry sm:flex-row sm:p-10 lg:gap-10 lg:p-12">
+        <div class="min-w-0 max-w-lg flex-1 text-center sm:text-left">
           <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-berry">
             Можно начать прямо сейчас
           </p>
@@ -55,12 +55,14 @@ function openDoc(key: 'rules' | 'privacy') {
           </a>
         </div>
 
-        <div v-if="qrDataUrl" class="hidden flex-col items-center gap-2 sm:flex">
-          <div class="rounded-3xl border border-blush-border bg-white p-3 shadow-sm">
+        <div v-if="qrDataUrl" class="flex shrink-0 flex-col items-center gap-2">
+          <div class="flex aspect-square shrink-0 items-center justify-center rounded-3xl border border-blush-border bg-white p-3 shadow-sm">
             <img
               :src="qrDataUrl"
               :alt="`QR-код игры ${BRAND.name}`"
-              class="h-[144px] w-[144px] rounded-xl"
+              width="144"
+              height="144"
+              class="block h-[144px] w-[144px] max-w-none shrink-0 aspect-square rounded-xl object-contain"
             />
           </div>
           <span class="text-[11px] font-semibold text-plum-secondary">

@@ -45,7 +45,17 @@ const features = [
 
 function toggleBox() {
   manualOverride.value = true
-  unpackProgress.value = unpackProgress.value > 0.5 ? 0 : 1
+  const target = unpackProgress.value > 0.5 ? 0 : 1
+  const proxy = { v: unpackProgress.value }
+  gsap.to(proxy, {
+    v: target,
+    duration: 0.65,
+    ease: 'power3.inOut',
+    overwrite: true,
+    onUpdate: () => {
+      unpackProgress.value = proxy.v
+    },
+  })
 }
 
 onMounted(() => {
@@ -79,22 +89,10 @@ onUnmounted(() => {
           <div class="relative rounded-[32px] border border-blush-border bg-gradient-to-br from-white via-[#FFF2F7] to-[#FCE4EE] p-4 shadow-berry">
             <BoxUnpack3D :progress="unpackProgress" />
 
-            <div class="flex items-center justify-between gap-3 px-2 pb-2">
-              <div class="flex-1">
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-berry/10">
-                  <div
-                    class="h-full rounded-full bg-berry transition-all duration-300"
-                    :style="{ width: `${Math.round(unpackProgress * 100)}%` }"
-                  ></div>
-                </div>
-                <p class="mt-1.5 font-mono text-[10px] text-plum-secondary">
-                  Скролльте или нажмите кнопку · {{ Math.round(unpackProgress * 100) }}%
-                </p>
-              </div>
-
+            <div class="flex items-center justify-center px-2 pb-2">
               <button
                 type="button"
-                class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-berry/25 bg-white px-4 text-xs font-bold text-berry shadow-sm transition-colors hover:bg-berry-soft"
+                class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-berry/25 bg-white px-5 text-xs font-bold text-berry shadow-sm transition-colors hover:bg-berry-soft"
                 @click="toggleBox"
               >
                 <PackageOpen class="h-3.5 w-3.5" />

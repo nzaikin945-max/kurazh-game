@@ -97,11 +97,6 @@ const appUrl = `${import.meta.env.BASE_URL}app/`
         <div class="lg:col-span-6">
           <div class="relative mx-auto max-w-[580px]">
             <MalinkaHero3D />
-            <div
-              class="animate-float-slow pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-blush-border bg-white/95 px-4 py-1.5 text-[11px] font-semibold text-plum-secondary shadow-sm"
-            >
-              Реальная 3D-сцена из Blender · поводите курсором
-            </div>
           </div>
         </div>
       </div>
