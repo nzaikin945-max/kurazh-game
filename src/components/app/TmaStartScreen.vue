@@ -25,13 +25,13 @@ function isUnlocked(id: StageId): boolean {
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col justify-between gap-6 bg-sims-mint px-4 pb-6 pt-5">
+  <section class="flex flex-1 flex-col justify-between gap-6 bg-sims-canvas px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5">
     <div>
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold leading-tight text-sims-ink">
+        <h1 class="text-2xl font-semibold leading-tight tracking-tight text-sims-ink">
           {{ userName ? `Свидание, ${userName}` : 'Выберите стадию' }}
         </h1>
-        <p class="mt-0.5 text-sm text-sims-muted">
+        <p class="mt-1 text-sm text-sims-muted">
           Один телефон на двоих
         </p>
       </div>
@@ -40,40 +40,48 @@ function isUnlocked(id: StageId): boolean {
         <SimsMetersHud :sympathy="sympathy" :stage="selectedStage" />
       </div>
 
-      <div class="mt-4 space-y-2.5">
+      <div class="mt-4 space-y-2">
         <button
           v-for="stage in STAGES"
           :key="stage.id"
           type="button"
-          class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors"
+          class="flex min-h-[64px] w-full cursor-pointer items-center justify-between gap-3 rounded-[12px] border p-3 text-left transition-colors"
+          :aria-pressed="isUnlocked(stage.id) ? selectedStage === stage.id : undefined"
           :class="
             selectedStage === stage.id && isUnlocked(stage.id)
-              ? 'border-sims-green bg-sims-white shadow-sims'
+              ? 'border-sims-green bg-sims-white shadow-btn'
               : isUnlocked(stage.id)
-                ? 'border-sims-line bg-sims-white hover:border-sims-green/50'
-                : 'border-sims-line/70 bg-sims-white/70 opacity-75'
+                ? 'border-sims-line bg-sims-white hover:border-sims-line-strong hover:bg-sims-mint/60'
+                : 'border-sims-line/70 bg-sims-mint/60 opacity-80 hover:border-sims-line-strong'
           "
           @click="isUnlocked(stage.id) ? emit('selectStage', stage.id) : emit('unlockDemo')"
         >
           <div class="flex min-w-0 items-center gap-3">
             <img
               :src="`${base}renders/mood-${stage.id}.webp?v=2`"
-              :alt="stage.title"
-              class="h-10 w-10 shrink-0 rounded-xl bg-sims-mint object-contain p-1"
+              alt=""
+              aria-hidden="true"
+              class="h-10 w-10 shrink-0 rounded-[8px] border border-sims-line/70 bg-sims-canvas object-contain p-1"
             />
             <div class="min-w-0">
-              <p class="truncate text-sm font-bold text-sims-ink">
-                <span class="mr-1.5 font-mono text-xs text-sims-green-ink">{{ stage.code }}</span>
+              <p
+                class="truncate text-sm leading-snug text-sims-ink"
+                :class="selectedStage === stage.id && isUnlocked(stage.id) ? 'font-semibold' : 'font-medium'"
+              >
+                <span class="mr-2 font-mono text-xs font-medium tabular-nums text-sims-green-ink">{{ stage.code }}</span>
                 {{ stage.title }}
               </p>
               <p class="truncate text-xs text-sims-muted">{{ stage.moodLabel }}</p>
             </div>
           </div>
 
-          <Lock v-if="!isUnlocked(stage.id)" class="h-4 w-4 shrink-0 text-sims-dim" />
+          <template v-if="!isUnlocked(stage.id)">
+            <Lock class="h-4 w-4 shrink-0 text-sims-dim" aria-hidden="true" />
+            <span class="sr-only">Заблокировано</span>
+          </template>
           <span
             v-else-if="stage.isFree"
-            class="rounded-full bg-sims-soft px-2.5 py-0.5 text-xs font-semibold text-sims-green-ink"
+            class="shrink-0 rounded-[6px] bg-sims-soft px-2 py-0.5 text-xs font-medium text-sims-green-ink"
           >
             Бесплатно
           </span>
@@ -83,7 +91,7 @@ function isUnlocked(id: StageId): boolean {
       <button
         v-if="!demoUnlockedAll"
         type="button"
-        class="mt-3 flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full border border-sims-line bg-sims-white text-xs font-semibold text-sims-green-ink transition-colors hover:bg-sims-soft"
+        class="mt-3 flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[10px] border border-sims-line bg-sims-white px-4 text-xs font-medium text-sims-green-ink transition-colors hover:border-sims-line-strong hover:bg-sims-mint active:bg-sims-soft"
         @click="emit('unlockDemo')"
       >
         Открыть все стадии для теста
@@ -92,11 +100,11 @@ function isUnlocked(id: StageId): boolean {
 
     <button
       type="button"
-      class="btn-sims-primary flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full text-sm"
+      class="btn-sims-primary flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[10px] px-4 text-sm"
       @click="emit('start', selectedStage)"
     >
       <span>Начать игру</span>
-      <ArrowRight class="h-4 w-4" />
+      <ArrowRight class="h-4 w-4" aria-hidden="true" />
     </button>
   </section>
 </template>

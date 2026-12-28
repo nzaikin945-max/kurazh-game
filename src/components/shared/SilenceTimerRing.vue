@@ -43,13 +43,13 @@ const dashOffset = computed(() => circumference * (1 - timer.progress.value))
           class="transition-[stroke-dashoffset] duration-300 ease-linear"
         />
       </svg>
-      <span class="absolute font-mono text-sm font-bold text-sims-ink">
+      <span class="absolute font-mono text-sm font-semibold text-sims-ink">
         {{ timer.formattedTime.value }}
       </span>
     </div>
 
     <div class="min-w-0 flex-1">
-      <p class="text-xs font-bold text-sims-ink">
+      <p class="text-xs font-semibold text-sims-ink">
         {{ timer.isFinished.value ? 'Пауза завершена' : 'Таймер паузы' }}
       </p>
       <p class="mt-0.5 text-xs text-sims-muted">

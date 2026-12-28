@@ -5,7 +5,7 @@ import InteractiveCard from '@/components/shared/InteractiveCard.vue'
 import SimsMetersHud from '@/components/shared/SimsMetersHud.vue'
 import { BRAND } from '@/config/brand'
 import { DEMO_CARDS } from '@/data/cards'
-import { COMPANION_PROFILES } from '@/data/landing'
+import { DATE_SITUATIONS, COMPANION_PROFILES } from '@/data/landing'
 import type { ActiveSide, FloatFx, StageId } from '@/types/game'
 
 const base = import.meta.env.BASE_URL
@@ -61,15 +61,37 @@ function handleSkip() {
 </script>
 
 <template>
-  <section id="demo" class="bg-sims-white py-16 sm:py-24">
+  <section id="demo" class="overflow-x-clip border-t border-sims-line bg-sims-canvas py-16 sm:py-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Compact 3-column situations strip (Website-Sale Rule 49) -->
+      <div class="grid gap-4 md:grid-cols-3">
+        <article
+          v-for="item in DATE_SITUATIONS"
+          :key="item.id"
+          class="flex flex-col rounded-[14px] border border-sims-line bg-sims-white p-5"
+        >
+          <span class="font-mono text-xs font-medium text-sims-green-ink">
+            {{ item.code }}
+          </span>
+          <h3 class="mt-2 text-base font-semibold leading-snug text-sims-ink">
+            {{ item.situation }}
+          </h3>
+          <p class="mt-1.5 text-sm font-normal leading-relaxed text-sims-muted">
+            {{ item.problem }}
+          </p>
+          <p class="mt-auto border-t border-sims-line pt-3 text-xs font-medium leading-relaxed text-sims-green-ink">
+            {{ item.fix }}
+          </p>
+        </article>
+      </div>
+
+      <div class="mt-12 grid items-start gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-12">
         <!-- Left Intro + Large Interactive Max & Liya Characters -->
         <div class="min-w-0 lg:col-span-5">
-          <h2 class="text-3xl font-bold leading-tight text-sims-ink sm:text-[40px]">
-            Попробуйте <span class="font-serif-italic font-semibold text-sims-green">прямо сейчас</span>
+          <h2 class="text-3xl font-semibold leading-tight tracking-tight text-sims-ink sm:text-[40px]">
+            Попробуйте <span class="font-serif-italic font-normal text-sims-green">прямо сейчас</span>
           </h2>
-          <p class="mt-3 text-base leading-relaxed text-sims-muted">
+          <p class="mt-3 text-base font-normal leading-relaxed text-sims-muted">
             Нажмите на Макса или Лию — они выйдут вперёд и подскажут живой ход для текущей карты.
           </p>
 
@@ -79,30 +101,31 @@ function handleSkip() {
               v-for="person in COMPANION_PROFILES"
               :key="person.side"
               type="button"
-              class="group relative flex cursor-pointer flex-col overflow-hidden rounded-[24px] border text-left transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out"
+              class="group relative flex cursor-pointer flex-col overflow-hidden rounded-[16px] border text-left transition-[background-color,border-color,color,transform] duration-200 ease-out"
               :class="
                 activeSpeaker === person.side
-                  ? 'border-sims-green bg-sims-soft shadow-sims -translate-y-1'
-                  : 'border-sims-line bg-sims-mint/80 hover:border-sims-green/50 hover:bg-sims-soft/60'
+                  ? 'border-sims-green bg-sims-soft shadow-btn'
+                  : 'border-sims-line bg-sims-mint/80 hover:border-sims-line-strong hover:bg-sims-soft/60'
               "
               :aria-pressed="activeSpeaker === person.side"
               @click="activeSpeaker = person.side"
             >
               <div class="relative flex h-44 w-full items-end justify-center overflow-hidden px-2 pt-3 sm:h-52">
                 <img
+                  :key="`${person.side}-${activeSpeaker === person.side ? 'talk' : 'idle'}`"
                   :src="`${base}characters/${person.side}${activeSpeaker === person.side ? '-talk' : ''}.webp?v=2`"
                   :alt="person.name"
                   decoding="async"
-                  class="h-full w-auto max-w-none object-contain object-bottom transition-transform duration-300 ease-out"
+                  class="h-full w-auto max-w-none object-contain object-bottom"
                   :class="
                     activeSpeaker === person.side
-                      ? 'animate-talk-gesture scale-[1.03]'
-                      : 'group-hover:scale-[1.04]'
+                      ? 'animate-companion-enter'
+                      : 'transition-transform duration-200 ease-out group-hover:scale-[1.02]'
                   "
                 />
                 <span
                   v-if="activeSpeaker === person.side"
-                  class="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-sims-green text-sims-white shadow-sm"
+                  class="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[10px] bg-sims-green text-sims-white"
                   aria-hidden="true"
                 >
                   <MessageCircle class="h-3.5 w-3.5" />
@@ -110,8 +133,8 @@ function handleSkip() {
               </div>
 
               <div class="border-t border-sims-line bg-sims-white px-3.5 py-2.5">
-                <p class="text-sm font-bold text-sims-ink">{{ person.name }}</p>
-                <p class="text-xs font-semibold text-sims-green-ink">{{ person.role }}</p>
+                <p class="text-sm font-semibold text-sims-ink">{{ person.name }}</p>
+                <p class="text-xs font-medium text-sims-green-ink">{{ person.role }}</p>
               </div>
             </button>
           </div>
@@ -119,15 +142,15 @@ function handleSkip() {
           <!-- Animated Speech Bubble from the active companion -->
           <div
             :key="`${activeSpeaker}-${activeCard.id}`"
-            class="animate-bubble-pop relative mt-4 rounded-2xl border border-sims-line bg-sims-mint p-4 shadow-sm"
+            class="animate-bubble-pop relative mt-4 rounded-[14px] border border-sims-line bg-sims-white p-4"
           >
             <div class="flex items-center gap-2">
-              <span class="h-2 w-2 rounded-full bg-sims-emerald" aria-hidden="true"></span>
-              <span class="text-xs font-bold text-sims-green-ink">
+              <span class="h-2 w-2 rounded-full bg-sims-green" aria-hidden="true"></span>
+              <span class="text-xs font-semibold text-sims-green-ink">
                 {{ speakerProfile.name }} подсказывает
               </span>
             </div>
-            <p class="mt-1.5 text-sm leading-relaxed text-sims-ink">
+            <p class="mt-1.5 text-sm font-normal leading-relaxed text-sims-ink">
               «{{ speakerLine }}»
             </p>
           </div>
@@ -138,11 +161,11 @@ function handleSkip() {
               v-for="(item, idx) in DEMO_CARDS"
               :key="item.id"
               type="button"
-              class="min-h-[44px] cursor-pointer rounded-full border px-4 text-xs font-semibold transition-colors"
+              class="min-h-[44px] cursor-pointer rounded-[10px] border px-4 text-xs font-medium transition-[background-color,border-color,color] duration-150 ease-out"
               :class="
                 activeIdx === idx
                   ? 'border-sims-green bg-sims-green text-sims-white'
-                  : 'border-sims-line bg-sims-white text-sims-muted hover:border-sims-green/50 hover:text-sims-ink'
+                  : 'border-sims-line bg-sims-white text-sims-muted hover:border-sims-line-strong hover:text-sims-ink'
               "
               @click="activeIdx = idx"
             >
@@ -152,7 +175,7 @@ function handleSkip() {
         </div>
 
         <!-- Right Interactive Card -->
-        <div class="min-w-0 space-y-4 lg:col-span-7 lg:pt-4">
+        <div class="min-w-0 space-y-4 lg:col-span-7 lg:pt-1">
           <SimsMetersHud :sympathy="sympathy" :stage="currentStage" :fx="fx" />
 
           <InteractiveCard
@@ -163,7 +186,7 @@ function handleSkip() {
           <div class="grid grid-cols-2 gap-3">
             <button
               type="button"
-              class="btn-sims-secondary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 text-sm"
+              class="btn-sims-secondary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] px-5 text-sm"
               @click="handleSkip"
             >
               <SkipForward class="h-4 w-4" />
@@ -172,7 +195,7 @@ function handleSkip() {
 
             <button
               type="button"
-              class="btn-sims-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 text-sm"
+              class="btn-sims-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] px-5 text-sm"
               @click="handleDone"
             >
               <Check class="h-4 w-4" />
@@ -187,14 +210,14 @@ function handleSkip() {
           :href="BRAND.botUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn-sims-primary inline-flex min-h-[48px] items-center gap-2 rounded-full px-7 text-sm"
+          class="btn-sims-primary inline-flex min-h-[48px] items-center gap-2 rounded-[10px] px-7 text-sm"
         >
           <span>Открыть полную игру</span>
           <ArrowRight class="h-4 w-4" />
         </a>
         <a
           :href="appUrl"
-          class="btn-sims-secondary inline-flex min-h-[48px] items-center rounded-full px-6 text-sm"
+          class="btn-sims-secondary inline-flex min-h-[48px] items-center rounded-[10px] px-6 text-sm"
         >
           Демо в браузере
         </a>

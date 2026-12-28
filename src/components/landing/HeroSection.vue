@@ -24,6 +24,12 @@ const pulseKey = ref(0)
 const fx = ref<FloatFx[]>([])
 let fxSeq = 1
 
+const PROOF_POINTS = [
+  '1-я стадия бесплатно',
+  'Один телефон на двоих',
+  'Запуск за 3 секунды',
+] as const
+
 const activeStage = computed<StageId>(() => (stageStepIdx.value + 1) as StageId)
 const evolutionLabel = computed(() => EVOLUTION_LABELS[activeStage.value])
 
@@ -51,48 +57,59 @@ function handleTryAction() {
 </script>
 
 <template>
-  <section id="top" class="bg-gradient-to-b from-sims-white via-sims-mint to-sims-white pb-16 pt-10 sm:pb-24 sm:pt-16">
+  <section id="top" class="bg-sims-canvas pb-16 pt-10 sm:pb-24 sm:pt-16">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-        <!-- Left Clean Copy (NO eyebrow badge above H1!) -->
+        <!-- Left Copy (NO eyebrow pill above H1) -->
         <div class="min-w-0 lg:col-span-6">
-          <h1 class="text-[36px] font-bold leading-[1.08] tracking-tight text-sims-ink sm:text-[48px] lg:text-[54px]">
-            Игра для свидания, где растут
-            <span class="font-serif-italic font-semibold text-sims-green">улыбки и симпатия</span>
+          <h1 class="text-[36px] font-semibold leading-[1.08] tracking-tight text-sims-ink sm:text-[48px] lg:text-[54px]">
+            Свидание без
+            <span class="font-serif-italic font-semibold text-sims-green">неловких пауз</span>
+            и допросов
           </h1>
 
           <p class="mt-5 max-w-lg text-base leading-relaxed text-sims-muted sm:text-[17px]">
-            Пять стадий от лёгкого знакомства до притяжения. Вместо сухих вопросов — живые действия
-            на двоих и подсказки от помощников.
+            Пять стадий, 35 живых действий и один телефон на двоих — чтобы разговор шёл легко
           </p>
 
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <ul class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm font-medium text-sims-ink" aria-label="Ключевые условия">
+            <li v-for="point in PROOF_POINTS" :key="point" class="inline-flex items-center gap-2">
+              <Check class="h-4 w-4 shrink-0 text-sims-green-ink" :stroke-width="1.75" aria-hidden="true" />
+              <span>{{ point }}</span>
+            </li>
+          </ul>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <a
               :href="BRAND.botUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-sims-primary inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-7 text-sm sm:text-[15px]"
+              class="btn-sims-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] px-6 text-sm font-medium sm:text-[15px]"
             >
-              <span>Открыть в Telegram</span>
-              <ArrowRight class="h-4 w-4" />
+              <span>Открыть 1-ю стадию бесплатно</span>
+              <ArrowRight class="h-4 w-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />
             </a>
 
             <a
               :href="appUrl"
-              class="btn-sims-secondary inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-sm"
+              class="inline-flex min-h-[44px] items-center justify-center rounded-[10px] px-1 text-sm font-medium text-sims-green-ink underline decoration-sims-line-strong underline-offset-4 transition-colors duration-150 hover:text-sims-ink hover:decoration-sims-green"
             >
-              Открыть в браузере
+              Посмотреть в браузере
             </a>
           </div>
+
+          <p class="mt-3 text-xs font-normal text-sims-dim">
+            Без регистрации и привязки карты
+          </p>
         </div>
 
         <!-- Right Interactive 3D Crystal + Live Bar + One Action Card -->
         <div class="min-w-0 lg:col-span-6">
-          <div class="rounded-[28px] border border-sims-line bg-sims-white p-4 shadow-sims sm:p-6">
+          <div class="rounded-[20px] border border-sims-line bg-sims-white p-4 shadow-sims sm:p-6">
             <SimsCrystal3D :pulse-key="pulseKey" :stage="activeStage" :sympathy="sympathy" />
 
             <p
-              class="mt-1 text-center font-mono text-[11px] font-semibold text-sims-green-ink"
+              class="mt-2 text-center font-mono text-xs font-medium text-sims-green-ink"
               aria-live="polite"
             >
               {{ evolutionLabel }}
@@ -100,7 +117,7 @@ function handleTryAction() {
 
             <button
               type="button"
-              class="mt-2 block w-full cursor-pointer rounded-2xl text-left transition-transform duration-150 active:scale-[0.99]"
+              class="mt-2 block w-full cursor-pointer rounded-[14px] text-left transition-transform duration-150 active:scale-[0.99]"
               aria-label="Повысить уровень кристалла"
               @click="advanceLevel"
             >
@@ -109,10 +126,10 @@ function handleTryAction() {
 
             <div
               :key="cardPool[cardIdx].id"
-              class="animate-card-deal mt-3 flex items-center justify-between gap-3 rounded-2xl border border-sims-line bg-sims-mint px-4 py-3"
+              class="animate-card-deal mt-3 flex items-center justify-between gap-3 rounded-[12px] border border-sims-line bg-sims-mint px-4 py-3"
             >
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-bold text-sims-ink">
+                <p class="truncate text-sm font-semibold text-sims-ink">
                   {{ cardPool[cardIdx].title }}
                 </p>
                 <p class="mt-0.5 line-clamp-1 text-xs text-sims-muted">
@@ -121,10 +138,10 @@ function handleTryAction() {
               </div>
               <button
                 type="button"
-                class="btn-sims-primary inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-4 text-xs"
+                class="btn-sims-primary inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[10px] px-4 text-xs font-medium"
                 @click="handleTryAction"
               >
-                <Check class="h-3.5 w-3.5" />
+                <Check class="h-4 w-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />
                 <span>Сделали</span>
               </button>
             </div>

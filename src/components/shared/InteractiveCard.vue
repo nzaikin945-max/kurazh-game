@@ -48,27 +48,27 @@ function resetTilt() {
 <template>
   <article
     :key="card.id"
-    class="animate-card-deal overflow-hidden rounded-[24px] border border-sims-line bg-sims-white shadow-sims transition-transform duration-200 ease-out"
+    class="animate-card-deal overflow-hidden rounded-[16px] border border-sims-line bg-sims-white shadow-sims transition-transform duration-200 ease-out"
     :style="{ transform: `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)` }"
     @pointermove="onTilt"
     @pointerleave="resetTilt"
   >
-    <div class="h-1 w-full bg-gradient-to-r from-sims-emerald to-sims-green"></div>
+    <div class="h-[3px] w-full bg-sims-green"></div>
 
     <div class="p-5 sm:p-6">
       <div class="flex items-center justify-between gap-2">
-        <span class="rounded-full bg-sims-soft px-3 py-1 text-xs font-semibold text-sims-green-ink">
+        <span class="font-mono text-xs font-medium text-sims-green-ink">
           {{ ROLE_SHORT_LABELS[card.role] }}
         </span>
-        <span class="font-mono text-xs font-semibold text-sims-dim">
+        <span class="font-mono text-xs font-medium text-sims-dim">
           +{{ card.contactGain }}
         </span>
       </div>
 
-      <h3 class="mt-4 text-xl font-bold leading-snug text-sims-ink sm:text-2xl">
+      <h3 class="mt-3.5 text-xl font-semibold leading-snug tracking-tight text-sims-ink sm:text-2xl">
         {{ card.title }}
       </h3>
-      <p class="mt-2 text-sm leading-relaxed text-sims-muted sm:text-base">
+      <p class="mt-2 text-sm font-normal leading-relaxed text-sims-muted sm:text-base">
         {{ card.prompt }}
       </p>
 
@@ -81,35 +81,35 @@ function resetTilt() {
         >
           <button
             type="button"
-            class="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border px-2.5 text-left transition-colors"
+            class="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[10px] border px-2.5 text-left transition-[background-color,border-color,color] duration-150 ease-out"
             :class="
               pickedSide[pair.id] === 'left'
                 ? 'border-sims-green bg-sims-soft text-sims-ink'
-                : 'border-sims-line bg-sims-mint/60 text-sims-muted hover:border-sims-green/50'
+                : 'border-sims-line bg-sims-canvas text-sims-muted hover:border-sims-line-strong hover:text-sims-ink'
             "
             @click="pickedSide[pair.id] = 'left'"
           >
-            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sims-white">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-sims-line/70 bg-sims-white">
               <ChoiceIllustration :name="pair.leftIcon" class="h-4 w-4" />
             </span>
-            <span class="min-w-0 flex-1 truncate text-xs font-semibold">{{ pair.leftLabel }}</span>
+            <span class="min-w-0 flex-1 truncate text-xs font-medium">{{ pair.leftLabel }}</span>
             <Check v-if="pickedSide[pair.id] === 'left'" class="h-3.5 w-3.5 shrink-0 text-sims-green" />
           </button>
 
           <button
             type="button"
-            class="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border px-2.5 text-left transition-colors"
+            class="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[10px] border px-2.5 text-left transition-[background-color,border-color,color] duration-150 ease-out"
             :class="
               pickedSide[pair.id] === 'right'
                 ? 'border-sims-green bg-sims-soft text-sims-ink'
-                : 'border-sims-line bg-sims-mint/60 text-sims-muted hover:border-sims-green/50'
+                : 'border-sims-line bg-sims-canvas text-sims-muted hover:border-sims-line-strong hover:text-sims-ink'
             "
             @click="pickedSide[pair.id] = 'right'"
           >
-            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sims-white">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-sims-line/70 bg-sims-white">
               <ChoiceIllustration :name="pair.rightIcon" class="h-4 w-4" />
             </span>
-            <span class="min-w-0 flex-1 truncate text-xs font-semibold">{{ pair.rightLabel }}</span>
+            <span class="min-w-0 flex-1 truncate text-xs font-medium">{{ pair.rightLabel }}</span>
             <Check v-if="pickedSide[pair.id] === 'right'" class="h-3.5 w-3.5 shrink-0 text-sims-green" />
           </button>
         </div>
@@ -130,10 +130,10 @@ function resetTilt() {
           :src="`${base}characters/${card.companion}.webp`"
           :alt="BRAND.companions[card.companion].name"
           decoding="async"
-          class="h-11 w-11 shrink-0 rounded-full border border-sims-line bg-sims-mint object-cover object-top"
+          class="h-11 w-11 shrink-0 rounded-[10px] border border-sims-line bg-sims-mint object-cover object-top"
         />
-        <p class="min-w-0 flex-1 text-xs leading-relaxed text-sims-muted sm:text-sm">
-          <span class="font-bold text-sims-ink">{{ BRAND.companions[card.companion].name }}:</span>
+        <p class="min-w-0 flex-1 text-xs font-normal leading-relaxed text-sims-muted sm:text-sm">
+          <span class="font-semibold text-sims-ink">{{ BRAND.companions[card.companion].name }}:</span>
           {{ card.companionLine }}
         </p>
       </div>

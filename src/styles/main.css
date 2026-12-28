@@ -5,7 +5,7 @@
 @layer base {
   html,
   body {
-    background-color: #ffffff;
+    background-color: #fafdfb;
     color: #0f1f17;
     font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     overflow-x: clip;
@@ -17,7 +17,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #16a34a;
+    outline: 2px solid #15803d;
     outline-offset: 2px;
   }
 }

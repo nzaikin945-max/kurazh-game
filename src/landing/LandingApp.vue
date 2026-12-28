@@ -10,7 +10,7 @@ import LandingFooter from '@/components/landing/LandingFooter.vue'
 </script>
 
 <template>
-  <div class="min-h-screen bg-sims-white text-sims-ink">
+  <div class="min-h-screen bg-sims-canvas text-sims-ink">
     <LandingHeader />
     <main>
       <HeroSection />

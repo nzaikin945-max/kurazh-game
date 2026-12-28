@@ -78,8 +78,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-[100dvh] justify-center overscroll-none bg-sims-soft/60 text-sims-ink">
-    <div class="relative flex min-h-[100dvh] w-full max-w-[440px] flex-col bg-sims-mint sm:border-x sm:border-sims-line sm:shadow-sims">
+  <div class="flex min-h-[100dvh] justify-center overscroll-none bg-sims-mint/60 text-sims-ink">
+    <div class="relative flex min-h-[100dvh] w-full max-w-[440px] flex-col bg-sims-canvas sm:border-x sm:border-sims-line sm:shadow-sims">
       <TmaHeader
         v-if="game.state.screen !== 'splash'"
         :screen="game.state.screen"
@@ -137,19 +137,19 @@ onUnmounted(() => {
         aria-label="Стадии игры"
         @click.self="menuOpen = false"
       >
-        <div class="w-full max-w-[440px] rounded-t-[24px] border border-sims-line bg-sims-white p-5 shadow-sims sm:rounded-[24px]">
+        <div class="w-full max-w-[440px] rounded-t-[20px] border border-sims-line bg-sims-white p-5 shadow-sims sm:rounded-[20px]">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <PlumbobDiamond :stage="game.state.currentStage" size="sm" />
-              <h2 class="text-base font-bold text-sims-ink">Пять стадий</h2>
+              <h2 class="text-base font-semibold text-sims-ink">Пять стадий</h2>
             </div>
             <button
               type="button"
-              class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-sims-line text-sims-muted hover:text-sims-ink"
+              class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border border-sims-line text-sims-muted transition-colors hover:bg-sims-mint hover:text-sims-ink"
               aria-label="Закрыть"
               @click="menuOpen = false"
             >
-              <X class="h-4 w-4" />
+              <X class="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -158,23 +158,23 @@ onUnmounted(() => {
               v-for="stage in STAGES"
               :key="stage.id"
               type="button"
-              class="flex w-full cursor-pointer items-center justify-between py-3.5 text-left text-sm"
+              class="flex min-h-[48px] w-full cursor-pointer items-center justify-between py-3 text-left text-sm transition-colors hover:bg-sims-canvas"
               @click="handleSelectStage(stage.id)"
             >
               <span class="flex items-center gap-3">
-                <span class="font-mono text-xs font-semibold text-sims-green-ink">{{ stage.code }}</span>
-                <span :class="game.state.currentStage === stage.id ? 'font-bold text-sims-green-ink' : 'font-semibold text-sims-ink'">
+                <span class="font-mono text-xs font-medium text-sims-green-ink">{{ stage.code }}</span>
+                <span :class="game.state.currentStage === stage.id ? 'font-semibold text-sims-green-ink' : 'font-medium text-sims-ink'">
                   {{ stage.title }}
                 </span>
                 <span class="text-xs text-sims-muted">{{ stage.moodLabel }}</span>
               </span>
-              <Lock v-if="!game.isStageUnlocked(stage.id)" class="h-3.5 w-3.5 text-sims-dim" />
+              <Lock v-if="!game.isStageUnlocked(stage.id)" class="h-3.5 w-3.5 text-sims-dim" aria-hidden="true" />
             </button>
           </div>
 
           <button
             type="button"
-            class="btn-sims-secondary mt-5 min-h-[44px] w-full rounded-full text-xs"
+            class="btn-sims-secondary mt-5 min-h-[48px] w-full rounded-[10px] text-sm"
             @click="handleReset"
           >
             Начать заново

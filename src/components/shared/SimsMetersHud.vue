@@ -24,7 +24,7 @@ const scaleX = computed(() => pct.value / 100)
 
 <template>
   <div
-    class="relative rounded-2xl border border-sims-line bg-sims-white"
+    class="relative rounded-[14px] border border-sims-line bg-sims-white"
     :class="compact ? 'px-3 py-2' : 'p-4'"
   >
     <div
@@ -35,7 +35,7 @@ const scaleX = computed(() => pct.value / 100)
       <span
         v-for="item in fx"
         :key="item.id"
-        class="animate-sims-plus rounded-full border border-sims-line bg-sims-white px-2.5 py-0.5 font-mono text-xs font-bold text-sims-green-ink shadow-sims"
+        class="animate-sims-plus rounded-[10px] border border-sims-line bg-sims-white px-2.5 py-0.5 font-mono text-xs font-semibold text-sims-green-ink shadow-sims"
       >
         {{ item.label }}
       </span>
@@ -44,17 +44,17 @@ const scaleX = computed(() => pct.value / 100)
     <div class="flex items-center justify-between gap-2" :class="compact ? 'mb-1.5' : 'mb-2.5'">
       <div class="flex min-w-0 items-center gap-2">
         <PlumbobDiamond :stage="stage" size="sm" />
-        <p class="truncate text-xs font-bold text-sims-ink sm:text-sm">
+        <p class="truncate text-xs font-semibold text-sims-ink sm:text-sm">
           {{ stageMeta.code }} · {{ stageMeta.title }}
         </p>
       </div>
-      <span class="font-mono text-xs font-bold text-sims-green-ink">
+      <span class="font-mono text-xs font-semibold text-sims-green-ink">
         {{ pct }}%
       </span>
     </div>
 
     <div
-      class="relative h-2.5 w-full overflow-hidden rounded-full bg-sims-soft"
+      class="relative h-2 w-full overflow-hidden rounded-full bg-sims-soft"
       role="progressbar"
       :aria-valuenow="pct"
       aria-valuemin="0"
@@ -62,7 +62,7 @@ const scaleX = computed(() => pct.value / 100)
       aria-label="Шкала симпатии"
     >
       <div
-        class="h-full w-full origin-left rounded-full bg-gradient-to-r from-sims-emerald to-sims-green transition-transform duration-500 ease-out"
+        class="h-full w-full origin-left rounded-full bg-sims-green transition-transform duration-500 ease-out"
         :style="{ transform: `scaleX(${scaleX})` }"
       ></div>
     </div>
