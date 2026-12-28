@@ -118,7 +118,7 @@ onMounted(async () => {
     renderer.domElement.style.height = '100%'
     renderer.domElement.style.display = 'block'
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.08
+    renderer.toneMappingExposure = 0.96
     renderer.domElement.setAttribute('aria-hidden', 'true')
     host.appendChild(renderer.domElement)
   } catch {
@@ -133,12 +133,14 @@ onMounted(async () => {
   camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 40)
   syncCamera(initW, initH)
 
-  const hemi = new THREE.HemisphereLight('#FFFFFF', '#DCFCE7', 0.9)
-  const key = new THREE.DirectionalLight('#FFFFFF', 1.6)
-  key.position.set(4, 5, 6)
-  const rim = new THREE.PointLight('#4ADE80', 10, 18)
-  rim.position.set(-4, 2, 3)
-  scene.add(hemi, key, rim)
+  const hemi = new THREE.HemisphereLight('#FFFFFF', '#064E27', 0.45)
+  const key = new THREE.DirectionalLight('#FFFFFF', 2.2)
+  key.position.set(4.5, 5.5, 5.5)
+  const rim = new THREE.DirectionalLight('#4ADE80', 1.4)
+  rim.position.set(-4.5, 2.5, -3.0)
+  const kicker = new THREE.PointLight('#FEF3C7', 6, 16)
+  kicker.position.set(3, -2, 4)
+  scene.add(hemi, key, rim, kicker)
 
   shadowTex = makeContactShadow()
   shadowMesh = new THREE.Mesh(
@@ -166,21 +168,70 @@ onMounted(async () => {
     clonedRoot = gltf.scene.clone(true)
     root.add(clonedRoot)
 
+    const maxAniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 4
+
     const crystalBody = clonedRoot.getObjectByName('CrystalBody')
     if (crystalBody && crystalBody instanceof THREE.Mesh && crystalBody.material instanceof THREE.MeshStandardMaterial) {
       const old = crystalBody.material
+      if (old.map) {
+        old.map.anisotropy = maxAniso
+        old.map.needsUpdate = true
+      }
       crystalBody.material = new THREE.MeshPhysicalMaterial({
         map: old.map,
-        color: new THREE.Color('#FFFFFF'),
-        roughness: 0.12,
-        metalness: 0.1,
+        color: new THREE.Color('#109E4E'),
+        roughness: 0.08,
+        metalness: 0.24,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.06,
-        emissive: new THREE.Color('#15803D'),
-        emissiveIntensity: 0.08,
+        clearcoatRoughness: 0.03,
+        envMapIntensity: 1.35,
+        emissive: new THREE.Color('#064E27'),
+        emissiveIntensity: 0.18,
         flatShading: true,
       })
     }
+
+    const metalRingMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#8D9E94'),
+      metalness: 0.92,
+      roughness: 0.17,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.25,
+    })
+
+    const jewelAccentMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#15803D'),
+      metalness: 0.22,
+      roughness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.3,
+      emissive: new THREE.Color('#064E27'),
+      emissiveIntensity: 0.14,
+      flatShading: true,
+    })
+
+    clonedRoot.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return
+      const n = obj.name
+      if (n === 'CrystalCore') {
+        obj.material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#22C55E'),
+          emissive: new THREE.Color('#15803D'),
+          emissiveIntensity: 0.55,
+          roughness: 0.16,
+          metalness: 0.1,
+        })
+      } else if (n.startsWith('RingInner') || n.startsWith('RingOuter') || n.includes('Node')) {
+        obj.material = metalRingMat
+      } else if (n.startsWith('PlusToken') || n.toLowerCase().includes('shard')) {
+        obj.material = jewelAccentMat
+      } else if (n.startsWith('Card_') && obj.material instanceof THREE.MeshStandardMaterial && obj.material.map) {
+        obj.material.map.anisotropy = maxAniso
+        obj.material.map.needsUpdate = true
+      }
+    })
 
     ringInner = clonedRoot.getObjectByName('RingInner') ?? null
     ringOuter = clonedRoot.getObjectByName('RingOuter') ?? null
@@ -255,8 +306,9 @@ onUnmounted(() => {
   shadowTex?.dispose()
   clonedRoot?.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
-      if (obj.material instanceof THREE.MeshPhysicalMaterial) {
-        obj.material.dispose()
+      const mat = obj.material
+      if (mat instanceof THREE.MeshPhysicalMaterial || mat instanceof THREE.MeshStandardMaterial) {
+        mat.dispose()
       }
     }
   })

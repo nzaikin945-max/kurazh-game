@@ -170,10 +170,10 @@ input[type='range'].stage-slider::-moz-range-thumb {
 @keyframes peek-wiggle {
   0%,
   100% {
-    transform: translateX(0) rotate(0deg);
+    transform: translateX(0);
   }
   50% {
-    transform: translateX(-5px) rotate(-1.5deg);
+    transform: translateX(-4px);
   }
 }
 

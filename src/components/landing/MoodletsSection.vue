@@ -159,7 +159,7 @@ onUnmounted(() => {
               <img
                 v-for="s in STAGES"
                 :key="s.id"
-                :src="`${base}renders/mood-${s.id}.webp`"
+                :src="`${base}renders/mood-${s.id}.webp?v=2`"
                 :alt="s.title"
                 decoding="async"
                 class="col-start-1 row-start-1 h-full w-full object-contain transition-[opacity,transform] duration-200 ease-out"
@@ -227,7 +227,7 @@ onUnmounted(() => {
             <img
               v-for="s in STAGES"
               :key="s.id"
-              :src="`${base}renders/mood-${s.id}.webp`"
+              :src="`${base}renders/mood-${s.id}.webp?v=2`"
               :alt="s.title"
               decoding="async"
               class="relative z-10 col-start-1 row-start-1 h-[84%] w-[84%] object-contain drop-shadow-[0_14px_22px_rgba(15,31,23,0.14)] transition-[opacity,transform] duration-200 ease-out"

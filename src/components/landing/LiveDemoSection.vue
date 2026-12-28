@@ -90,7 +90,7 @@ function handleSkip() {
             >
               <div class="relative flex h-44 w-full items-end justify-center overflow-hidden px-2 pt-3 sm:h-52">
                 <img
-                  :src="`${base}characters/${person.side}${activeSpeaker === person.side ? '-talk' : ''}.webp`"
+                  :src="`${base}characters/${person.side}${activeSpeaker === person.side ? '-talk' : ''}.webp?v=2`"
                   :alt="person.name"
                   decoding="async"
                   class="h-full w-auto max-w-none object-contain object-bottom transition-transform duration-300 ease-out"

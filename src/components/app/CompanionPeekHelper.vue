@@ -16,8 +16,8 @@ let typeTimer: number | null = null
 
 const base = import.meta.env.BASE_URL
 const info = computed(() => BRAND.companions[props.side])
-const peekUrl = computed(() => `${base}characters/${props.side}-peek.webp`)
-const talkUrl = computed(() => `${base}characters/${props.side}-talk.webp`)
+const peekUrl = computed(() => `${base}characters/${props.side}-peek.webp?v=2`)
+const talkUrl = computed(() => `${base}characters/${props.side}-talk.webp?v=2`)
 
 function stopTyping() {
   if (typeTimer !== null) {
@@ -102,7 +102,7 @@ onUnmounted(() => {
         <MessageCircle class="h-3.5 w-3.5" />
         <span>Подсказка</span>
       </span>
-      <span class="animate-peek-wiggle block h-[108px] w-auto overflow-hidden transition-transform duration-200 ease-out group-hover:-translate-x-1.5 sm:h-[118px]">
+      <span class="animate-peek-wiggle block h-[122px] w-auto overflow-hidden transition-transform duration-200 ease-out group-hover:-translate-x-1.5 sm:h-[132px]">
         <img
           :src="peekUrl"
           :alt="info.name"
