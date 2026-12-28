@@ -37,7 +37,6 @@ let sparkGeom: THREE.OctahedronGeometry | null = null
 let sparkMat: THREE.MeshPhysicalMaterial | null = null
 let crownRingMesh: THREE.Mesh<THREE.TorusGeometry, THREE.MeshPhysicalMaterial> | null = null
 const proceduralGeometries: THREE.BufferGeometry[] = []
-const recoloredTextures: THREE.CanvasTexture[] = []
 let rafId = 0
 let resizeRafId = 0
 let resizeObserver: ResizeObserver | null = null
@@ -57,16 +56,43 @@ function createLaconicPlumbobGeometry(radius: number, halfHeight: number, sides 
   const top: [number, number, number] = [0, halfHeight, 0]
   const bottom: [number, number, number] = [0, -halfHeight, 0]
 
-  for (let i = 0; i < sides; i++) {
-    const a0 = (i / sides) * Math.PI * 2
-    const a1 = ((i + 1) / sides) * Math.PI * 2
-    const p0: [number, number, number] = [Math.cos(a0) * radius, 0, Math.sin(a0) * radius]
-    const p1: [number, number, number] = [Math.cos(a1) * radius, 0, Math.sin(a1) * radius]
+  // Sculpted 6-sided jewel cut: crown shoulder, slim girdle, pavilion shoulder
+  const rScale = radius / 0.84
+  const hScale = halfHeight / 1.34
+  const rings = [
+    { r: 0.62 * rScale, y: 0.6 * hScale },
+    { r: 0.84 * rScale, y: 0.11 * hScale },
+    { r: 0.84 * rScale, y: -0.11 * hScale },
+    { r: 0.62 * rScale, y: -0.6 * hScale },
+  ]
 
-    // Upper facet (outward winding)
-    positions.push(...top, ...p1, ...p0)
-    // Lower facet (outward winding)
-    positions.push(...bottom, ...p0, ...p1)
+  const ringPoint = (r: number, y: number, i: number): [number, number, number] => {
+    const a = (i / sides) * Math.PI * 2
+    return [Math.cos(a) * r, y, Math.sin(a) * r]
+  }
+
+  for (let i = 0; i < sides; i++) {
+    const next = (i + 1) % sides
+
+    // Upper crown cap (outward CCW: top -> next -> current)
+    const u0 = ringPoint(rings[0].r, rings[0].y, i)
+    const u1 = ringPoint(rings[0].r, rings[0].y, next)
+    positions.push(...top, ...u1, ...u0)
+
+    // Mid bands: crown bevel, slim girdle, pavilion bevel (outward CCW)
+    for (let b = 0; b < rings.length - 1; b++) {
+      const a0 = ringPoint(rings[b].r, rings[b].y, i)
+      const a1 = ringPoint(rings[b].r, rings[b].y, next)
+      const b0 = ringPoint(rings[b + 1].r, rings[b + 1].y, i)
+      const b1 = ringPoint(rings[b + 1].r, rings[b + 1].y, next)
+      positions.push(...a0, ...a1, ...b0)
+      positions.push(...b0, ...a1, ...b1)
+    }
+
+    // Lower pavilion cap (outward CCW: bottom -> current -> next)
+    const l0 = ringPoint(rings[rings.length - 1].r, rings[rings.length - 1].y, i)
+    const l1 = ringPoint(rings[rings.length - 1].r, rings[rings.length - 1].y, next)
+    positions.push(...bottom, ...l0, ...l1)
   }
 
   const geom = new THREE.BufferGeometry()
@@ -92,68 +118,6 @@ function makeContactShadow(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   return t
-}
-
-function recolorTextureToRuby(srcTex: THREE.Texture, maxAniso: number): THREE.CanvasTexture | null {
-  const img = srcTex.image as HTMLImageElement | HTMLCanvasElement | ImageBitmap | undefined
-  if (!img || !('width' in img) || !img.width || !img.height) return null
-  try {
-    const c = document.createElement('canvas')
-    c.width = img.width
-    c.height = img.height
-    const ctx = c.getContext('2d')
-    if (!ctx) return null
-    ctx.drawImage(img as CanvasImageSource, 0, 0)
-    const imageData = ctx.getImageData(0, 0, c.width, c.height)
-    const d = imageData.data
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i] / 255
-      const g = d[i + 1] / 255
-      const b = d[i + 2] / 255
-      const maxc = Math.max(r, g, b)
-      const minc = Math.min(r, g, b)
-      const delta = maxc - minc
-      if (delta < 0.04) continue
-      const s = delta / maxc
-      if (s < 0.12) continue
-      let h = 0
-      if (maxc === r) h = ((g - b) / delta) % 6
-      else if (maxc === g) h = (b - r) / delta + 2
-      else h = (r - g) / delta + 4
-      h = (h * 60 + 360) % 360
-      // Only shift emerald green hues into raspberry-ruby
-      if (h < 78 || h > 188) continue
-      const nh = (h + 196) % 360
-      const ns = Math.min(0.95, s * 1.02)
-      const v = maxc
-      const cc = v * ns
-      const hp = nh / 60
-      const x = cc * (1 - Math.abs((hp % 2) - 1))
-      const m = v - cc
-      let rr = 0
-      let gg = 0
-      let bb = 0
-      if (hp < 1) { rr = cc; gg = x }
-      else if (hp < 2) { rr = x; gg = cc }
-      else if (hp < 3) { gg = cc; bb = x }
-      else if (hp < 4) { gg = x; bb = cc }
-      else if (hp < 5) { rr = x; bb = cc }
-      else { rr = cc; bb = x }
-      d[i] = Math.round((rr + m) * 255)
-      d[i + 1] = Math.round((gg + m) * 255)
-      d[i + 2] = Math.round((bb + m) * 255)
-    }
-    ctx.putImageData(imageData, 0, 0)
-    const tex = new THREE.CanvasTexture(c)
-    tex.colorSpace = THREE.SRGBColorSpace
-    tex.flipY = srcTex.flipY
-    tex.anisotropy = maxAniso
-    tex.needsUpdate = true
-    recoloredTextures.push(tex)
-    return tex
-  } catch {
-    return null
-  }
 }
 
 watch(
@@ -287,8 +251,8 @@ onMounted(async () => {
   for (let i = 0; i < sparkCount; i++) {
     const angle = (i / sparkCount) * Math.PI * 2
     const m = new THREE.Mesh(sparkGeom, sparkMat)
-    const r = 1.92
-    m.position.set(Math.cos(angle) * r, Math.sin(angle * 2) * 0.28, Math.sin(angle) * r)
+    const r = 2.18
+    m.position.set(Math.cos(angle) * r, Math.sin(angle * 2) * 0.42, Math.sin(angle) * r)
     m.rotation.set(angle * 0.4, angle, angle * 0.3)
     sparkGroup.add(m)
   }
@@ -325,16 +289,16 @@ onMounted(async () => {
     if (body && body instanceof THREE.Mesh) {
       crystalBodyMesh = body
       body.geometry.dispose()
-      body.geometry = createLaconicPlumbobGeometry(0.84, 1.32, 6)
+      body.geometry = createLaconicPlumbobGeometry(0.84, 1.34, 6)
       body.material = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color('#9E0E42'),
-        roughness: 0.06,
+        color: new THREE.Color('#B5124B'),
+        roughness: 0.07,
         metalness: 0.24,
         clearcoat: 1.0,
         clearcoatRoughness: 0.03,
         envMapIntensity: 1.45,
-        emissive: new THREE.Color('#42051C'),
-        emissiveIntensity: 0.14,
+        emissive: new THREE.Color('#4A0620'),
+        emissiveIntensity: 0.16,
         flatShading: true,
       })
     }
@@ -365,7 +329,7 @@ onMounted(async () => {
       const n = obj.name
       if (n === 'CrystalCore') {
         obj.geometry.dispose()
-        obj.geometry = createLaconicPlumbobGeometry(0.46, 0.74, 6)
+        obj.geometry = createLaconicPlumbobGeometry(0.84 * 0.56, 1.34 * 0.56, 6)
         crystalCoreMat = new THREE.MeshStandardMaterial({
           color: new THREE.Color('#E11D60'),
           emissive: new THREE.Color('#7A0D35'),
@@ -383,16 +347,9 @@ onMounted(async () => {
           shards.push(obj)
           saveScale(obj)
         }
-      } else if (n.startsWith('Card_') && obj.material instanceof THREE.MeshStandardMaterial && obj.material.map) {
-        const clonedMat = obj.material.clone()
-        const recolored = recolorTextureToRuby(obj.material.map, maxAniso)
-        if (recolored) {
-          clonedMat.map = recolored
-        } else if (clonedMat.map) {
-          clonedMat.map.anisotropy = maxAniso
-          clonedMat.map.needsUpdate = true
-        }
-        obj.material = clonedMat
+      } else if (obj.material instanceof THREE.MeshStandardMaterial && obj.material.map) {
+        obj.material.map.anisotropy = maxAniso
+        obj.material.map.needsUpdate = true
       }
     })
 
@@ -562,8 +519,6 @@ onUnmounted(() => {
   crownRingMesh?.material.dispose()
   proceduralGeometries.forEach((g) => g.dispose())
   proceduralGeometries.length = 0
-  recoloredTextures.forEach((t) => t.dispose())
-  recoloredTextures.length = 0
   clonedRoot?.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       const mat = obj.material
