@@ -10,7 +10,7 @@ const appUrl = `${import.meta.env.BASE_URL}app/`
   <section id="pricing" class="border-y border-sims-line bg-sims-mint py-16 sm:py-24">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl text-center">
-        <h2 class="text-3xl font-semibold leading-tight tracking-tight text-sims-ink sm:text-[38px]">
+        <h2 class="font-display text-3xl leading-tight tracking-tight text-sims-ink sm:text-[38px]">
           Попробуйте на живом свидании, полная колода — разово
         </h2>
         <p class="mt-3 text-base font-normal text-sims-muted">

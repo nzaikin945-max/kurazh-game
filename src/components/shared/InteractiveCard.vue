@@ -32,6 +32,7 @@ watch(
 
 function onTilt(e: PointerEvent) {
   if (window.innerWidth < 1024) return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
   const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1
   const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1
@@ -53,19 +54,13 @@ function resetTilt() {
     @pointermove="onTilt"
     @pointerleave="resetTilt"
   >
-    <div class="h-[3px] w-full bg-sims-green"></div>
+    <div class="card-banner">
+      <span class="font-mono text-xs font-medium">{{ ROLE_SHORT_LABELS[card.role] }}</span>
+      <span class="card-gain font-mono text-xs font-semibold">+{{ card.contactGain }}</span>
+    </div>
 
     <div class="p-5 sm:p-6">
-      <div class="flex items-center justify-between gap-2">
-        <span class="font-mono text-xs font-medium text-sims-green-ink">
-          {{ ROLE_SHORT_LABELS[card.role] }}
-        </span>
-        <span class="font-mono text-xs font-medium text-sims-dim">
-          +{{ card.contactGain }}
-        </span>
-      </div>
-
-      <h3 class="mt-3.5 text-xl font-semibold leading-snug tracking-tight text-sims-ink sm:text-2xl">
+      <h3 class="text-xl font-semibold leading-snug tracking-tight text-sims-ink sm:text-2xl">
         {{ card.title }}
       </h3>
       <p class="mt-2 text-sm font-normal leading-relaxed text-sims-muted sm:text-base">
@@ -124,7 +119,7 @@ function resetTilt() {
         />
       </div>
 
-      <!-- Optional inline helper (used on landing demo only; TMA uses right-edge peek helper!) -->
+      <!-- Optional inline helper (landing demo only; TMA uses right-edge peek helper) -->
       <div v-if="showInlineHelper" class="mt-5 flex items-center gap-3 border-t border-sims-line pt-4">
         <img
           :src="`${base}characters/${card.companion}.webp`"
@@ -140,3 +135,21 @@ function resetTilt() {
     </div>
   </article>
 </template>
+
+<style scoped>
+.card-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: linear-gradient(115deg, #2b1328, #7a1440);
+  color: #fceaf0;
+}
+.card-gain {
+  padding: 3px 9px;
+  border: 1px solid rgba(252, 234, 240, 0.3);
+  border-radius: 9999px;
+  color: #fceaf0;
+}
+</style>

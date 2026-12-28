@@ -106,7 +106,7 @@ const sectionStyle = computed(() => {
 
 const sliderTrackBg = computed(() => {
   const pct = (((smoothLevel.value - 1) / 4) * 100).toFixed(2)
-  return `linear-gradient(90deg, #15803D 0%, #15803D ${pct}%, #D9E6DF ${pct}%)`
+  return `linear-gradient(90deg, #B3164F 0%, #B3164F ${pct}%, #E7DFE5 ${pct}%)`
 })
 
 onUnmounted(() => {
@@ -145,7 +145,7 @@ onUnmounted(() => {
                     {{ item.stage.code }} / 05 · {{ item.stage.moodLabel }}
                   </span>
                 </div>
-                <h2 class="mt-3 text-3xl font-semibold leading-tight tracking-tight text-sims-ink sm:text-[40px] lg:text-[44px]">
+                <h2 class="font-display mt-3 text-3xl leading-tight tracking-tight text-sims-ink sm:text-[40px] lg:text-[44px]">
                   {{ item.stage.title }}
                 </h2>
                 <p class="mt-3 max-w-md text-sm leading-relaxed text-sims-muted sm:text-base">
@@ -233,7 +233,7 @@ onUnmounted(() => {
               :src="`${base}renders/mood-${s.id}.webp?v=2`"
               :alt="s.title"
               decoding="async"
-              class="relative z-10 col-start-1 row-start-1 h-[84%] w-[84%] object-contain drop-shadow-[0_12px_20px_rgba(15,31,23,0.12)] transition-[opacity,transform] duration-200 ease-out"
+              class="relative z-10 col-start-1 row-start-1 h-[84%] w-[84%] object-contain drop-shadow-[0_12px_20px_rgba(32,26,43,0.14)] transition-[opacity,transform] duration-200 ease-out"
               :class="activeStage.id === s.id ? 'scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0'"
             />
           </div>

@@ -37,7 +37,7 @@ const emit = defineEmits<{
         <PlumbobDiamond v-else :stage="stage" size="sm" />
 
         <div class="min-w-0">
-          <p class="truncate text-sm font-semibold leading-tight text-sims-ink">
+          <p class="truncate leading-tight text-sims-ink" :class="screen === 'game' ? 'text-sm font-semibold' : 'font-serif-italic text-xl font-semibold'">
             {{ screen === 'game' ? stageLabel : APP_NAME }}
           </p>
           <p v-if="screen === 'game'" class="mt-0.5 font-mono text-xs tabular-nums text-sims-dim">

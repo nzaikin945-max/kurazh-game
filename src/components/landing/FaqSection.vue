@@ -58,7 +58,7 @@ onUnmounted(() => resizeObserver?.disconnect())
   <section id="faq" class="bg-sims-white py-16 sm:py-24">
     <div ref="measureWrapRef" class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <div class="text-center">
-        <h2 class="text-3xl font-semibold leading-tight tracking-tight text-sims-ink sm:text-[38px]">
+        <h2 class="font-display text-3xl leading-tight tracking-tight text-sims-ink sm:text-[38px]">
           Что обычно спрашивают перед запуском
         </h2>
       </div>

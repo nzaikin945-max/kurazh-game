@@ -1,147 +1,145 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { ArrowRight, Check } from 'lucide-vue-next'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import gsap from 'gsap'
+import { ArrowDownRight, ArrowRight, Check, Move } from 'lucide-vue-next'
+import ShaderGradientBackdrop from '@/components/three/ShaderGradientBackdrop.vue'
 import SimsCrystal3D from '@/components/three/SimsCrystal3D.vue'
-import SimsMetersHud from '@/components/shared/SimsMetersHud.vue'
 import { BRAND } from '@/config/brand'
-import { ALL_CARDS } from '@/data/cards'
-import type { FloatFx, StageId } from '@/types/game'
+import { getCardById } from '@/data/cards'
+import { STAGES } from '@/data/stages'
+import type { StageId } from '@/types/game'
 
 const appUrl = `${import.meta.env.BASE_URL}app/`
-const cardPool = ALL_CARDS.slice(0, 6)
-const cardIdx = ref(0)
-const STAGE_STEPS = [18, 40, 62, 82, 100] as const
-const EVOLUTION_LABELS: Record<StageId, string> = {
-  1: 'Уровень 1/5 · Кристалл',
-  2: 'Уровень 2/5 · Вторая орбита',
-  3: 'Уровень 3/5 · Знаки + и грани',
-  4: 'Уровень 4/5 · Карты и искры',
-  5: 'Уровень 5/5 · Полный заряд',
-}
 const stageStepIdx = ref(0)
-const sympathy = ref<number>(STAGE_STEPS[0])
-const pulseKey = ref(0)
-const fx = ref<FloatFx[]>([])
-let fxSeq = 1
-
-const PROOF_POINTS = [
+const stageSteps = [18, 40, 62, 82, 100] as const
+const evolutionLabels = ['Кристалл', 'Вторая орбита', 'Знаки и грани', 'Карты и искры', 'Полный заряд']
+const proofPoints = [
   '1-я стадия бесплатно',
   'Один телефон на двоих',
   'Запуск за 3 секунды',
 ] as const
 
 const activeStage = computed<StageId>(() => (stageStepIdx.value + 1) as StageId)
-const evolutionLabel = computed(() => EVOLUTION_LABELS[activeStage.value])
+const sympathy = computed(() => stageSteps[stageStepIdx.value])
+const currentCard = computed(() => getCardById(STAGES[stageStepIdx.value].sampleCardId))
+const orbitRef = ref<HTMLElement | null>(null)
+let moveX: ReturnType<typeof gsap.quickTo> | undefined
+let moveY: ReturnType<typeof gsap.quickTo> | undefined
 
-function pushFx(label: string) {
-  const id = fxSeq++
-  fx.value = [...fx.value.slice(-3), { id, label }]
-  window.setTimeout(() => {
-    fx.value = fx.value.filter((i) => i.id !== id)
-  }, 1050)
+onMounted(() => {
+  if (!orbitRef.value) return
+  moveX = gsap.quickTo(orbitRef.value, 'x', { duration: 0.4, ease: 'power2.out' })
+  moveY = gsap.quickTo(orbitRef.value, 'y', { duration: 0.4, ease: 'power2.out' })
+})
+onUnmounted(() => {
+  moveX?.tween.kill()
+  moveY?.tween.kill()
+})
+
+function moveOrbits(event: PointerEvent) {
+  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  moveX?.(((event.clientX - bounds.left) / bounds.width - 0.5) * 12)
+  moveY?.(((event.clientY - bounds.top) / bounds.height - 0.5) * 12)
+}
+
+function resetOrbits() {
+  moveX?.(0)
+  moveY?.(0)
+}
+
+function selectLevel(index: number) {
+  stageStepIdx.value = index
 }
 
 function advanceLevel() {
-  const next = (stageStepIdx.value + 1) % STAGE_STEPS.length
-  const prevSymp = sympathy.value
-  stageStepIdx.value = next
-  sympathy.value = STAGE_STEPS[next]
-  pulseKey.value++
-  pushFx(next === 0 ? 'Сначала' : `++ ${sympathy.value - prevSymp}%`)
-  cardIdx.value = (cardIdx.value + 1) % cardPool.length
-}
-
-function handleTryAction() {
-  advanceLevel()
+  selectLevel((stageStepIdx.value + 1) % stageSteps.length)
 }
 </script>
 
 <template>
-  <section id="top" class="bg-sims-canvas pb-16 pt-10 sm:pb-24 sm:pt-16">
+  <section id="top" class="hero-section">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-        <!-- Left Copy (NO eyebrow pill above H1) -->
-        <div class="min-w-0 lg:col-span-6">
-          <h1 class="text-[36px] font-semibold leading-[1.08] tracking-tight text-sims-ink sm:text-[48px] lg:text-[54px]">
-            Свидание без
-            <span class="font-serif-italic font-semibold text-sims-green">неловких пауз</span>
-            и допросов
+      <div class="hero-grid">
+        <div class="hero-copy min-w-0">
+          <h1 class="hero-title">
+            Свидание без <em>неловких пауз</em> <span class="hero-last">и допросов</span>
           </h1>
-
-          <p class="mt-5 max-w-lg text-base leading-relaxed text-sims-muted sm:text-[17px]">
-            Пять стадий, 35 живых действий и один телефон на двоих — чтобы разговор шёл легко
+          <p class="hero-description">
+            Пять стадий, 35 живых действий и один телефон на двоих. Игра помогает начать разговор и почувствовать себя свободнее рядом друг с другом.
           </p>
-
-          <ul class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm font-medium text-sims-ink" aria-label="Ключевые условия">
-            <li v-for="point in PROOF_POINTS" :key="point" class="inline-flex items-center gap-2">
-              <Check class="h-4 w-4 shrink-0 text-sims-green-ink" :stroke-width="1.75" aria-hidden="true" />
+          <ul class="hero-proof" aria-label="Ключевые условия">
+            <li v-for="point in proofPoints" :key="point">
+              <Check class="h-4 w-4 shrink-0" :stroke-width="2" aria-hidden="true" />
               <span>{{ point }}</span>
             </li>
           </ul>
-
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-            <a
-              :href="BRAND.botUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-sims-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] px-6 text-sm font-medium sm:text-[15px]"
-            >
+          <div class="hero-actions">
+            <a :href="BRAND.botUrl" target="_blank" rel="noopener noreferrer" class="btn-sims-primary hero-primary">
               <span>Открыть 1-ю стадию бесплатно</span>
-              <ArrowRight class="h-4 w-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+              <ArrowRight class="h-4 w-4 shrink-0" aria-hidden="true" />
             </a>
-
-            <a
-              :href="appUrl"
-              class="inline-flex min-h-[44px] items-center justify-center rounded-[10px] px-1 text-sm font-medium text-sims-green-ink underline decoration-sims-line-strong underline-offset-4 transition-colors duration-150 hover:text-sims-ink hover:decoration-sims-green"
-            >
-              Посмотреть в браузере
+            <a :href="appUrl" class="hero-secondary">
+              Играть в браузере
+              <ArrowDownRight class="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
-
-          <p class="mt-3 text-xs font-normal text-sims-dim">
+          <p class="hero-note">
+            <Check class="h-4 w-4 shrink-0" aria-hidden="true" />
             Без регистрации и привязки карты
           </p>
+          <div class="hero-facts" aria-label="Об игре">
+            <div><strong>05</strong><span>стадий</span></div>
+            <div><strong>35</strong><span>действий</span></div>
+            <div><strong>02</strong><span>помощника</span></div>
+          </div>
         </div>
 
-        <!-- Right Interactive 3D Crystal + Live Bar + One Action Card -->
-        <div class="min-w-0 lg:col-span-6">
-          <div class="rounded-[20px] border border-sims-line bg-sims-white p-4 shadow-sims sm:p-6">
-            <SimsCrystal3D :pulse-key="pulseKey" :stage="activeStage" :sympathy="sympathy" />
-
-            <p
-              class="mt-2 text-center font-mono text-xs font-medium text-sims-green-ink"
-              aria-live="polite"
-            >
-              {{ evolutionLabel }}
-            </p>
-
-            <button
-              type="button"
-              class="mt-2 block w-full cursor-pointer rounded-[14px] text-left transition-transform duration-150 active:scale-[0.99]"
-              aria-label="Повысить уровень кристалла"
-              @click="advanceLevel"
-            >
-              <SimsMetersHud :sympathy="sympathy" :stage="activeStage" :fx="fx" />
-            </button>
-
-            <div
-              :key="cardPool[cardIdx].id"
-              class="animate-card-deal mt-3 flex items-center justify-between gap-3 rounded-[12px] border border-sims-line bg-sims-mint px-4 py-3"
-            >
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold text-sims-ink">
-                  {{ cardPool[cardIdx].title }}
-                </p>
-                <p class="mt-0.5 line-clamp-1 text-xs text-sims-muted">
-                  {{ cardPool[cardIdx].prompt }}
-                </p>
-              </div>
+        <div class="hero-demo">
+          <div class="demo-visual" @pointermove="moveOrbits" @pointerleave="resetOrbits">
+            <ShaderGradientBackdrop :stage="activeStage" />
+            <div class="demo-orbits" aria-hidden="true">
+              <div ref="orbitRef" class="orbit-motion"><i></i><i></i><i></i></div>
+            </div>
+            <div class="demo-topline">
+              <span class="demo-pill liquid-glass-pill">
+                <i class="demo-live-dot" aria-hidden="true"></i>
+                Живое демо
+              </span>
+              <span class="demo-pill liquid-glass-pill demo-count">0{{ activeStage }} / 05</span>
+            </div>
+            <SimsCrystal3D :pulse-key="stageStepIdx" :stage="activeStage" :sympathy="sympathy" />
+            <div class="demo-visual-caption">
+              <span class="demo-pill liquid-glass-pill">{{ evolutionLabels[stageStepIdx] }}</span>
+              <span class="demo-pill liquid-glass-pill demo-drag">
+                <Move class="h-3.5 w-3.5" aria-hidden="true" />
+                Поверните кристалл
+              </span>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <div class="flex items-center justify-between gap-3">
+              <p class="demo-label">Шкала симпатии</p>
+              <span class="demo-percent">{{ sympathy }}%</span>
+            </div>
+            <div class="demo-steps" aria-label="Выбрать уровень демо">
               <button
+                v-for="(stage, index) in STAGES"
+                :key="stage.id"
                 type="button"
-                class="btn-sims-primary inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[10px] px-4 text-xs font-medium"
-                @click="handleTryAction"
-              >
-                <Check class="h-4 w-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+                :class="{ 'is-filled': index <= stageStepIdx }"
+                :aria-label="`Уровень ${index + 1}: ${stage.title}`"
+                :aria-pressed="index === stageStepIdx"
+                @click="selectLevel(index)"
+              ><span></span></button>
+            </div>
+            <div class="demo-card">
+              <div class="min-w-0" aria-live="polite">
+                <p class="demo-card-title">{{ currentCard.title }}</p>
+                <p class="demo-card-prompt">{{ currentCard.prompt }}</p>
+              </div>
+              <button type="button" class="demo-next" aria-label="Сделали, перейти к следующему уровню" @click="advanceLevel">
+                <Check class="h-4 w-4" aria-hidden="true" />
                 <span>Сделали</span>
               </button>
             </div>

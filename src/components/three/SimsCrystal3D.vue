@@ -36,6 +36,8 @@ let sparkGroup: THREE.Group | null = null
 let sparkGeom: THREE.OctahedronGeometry | null = null
 let sparkMat: THREE.MeshPhysicalMaterial | null = null
 let crownRingMesh: THREE.Mesh<THREE.TorusGeometry, THREE.MeshPhysicalMaterial> | null = null
+const proceduralGeometries: THREE.BufferGeometry[] = []
+const recoloredTextures: THREE.CanvasTexture[] = []
 let rafId = 0
 let resizeRafId = 0
 let resizeObserver: ResizeObserver | null = null
@@ -50,6 +52,30 @@ let velY = 0.008
 let velX = 0
 let spinBoost = 0
 
+function createLaconicPlumbobGeometry(radius: number, halfHeight: number, sides = 6): THREE.BufferGeometry {
+  const positions: number[] = []
+  const top: [number, number, number] = [0, halfHeight, 0]
+  const bottom: [number, number, number] = [0, -halfHeight, 0]
+
+  for (let i = 0; i < sides; i++) {
+    const a0 = (i / sides) * Math.PI * 2
+    const a1 = ((i + 1) / sides) * Math.PI * 2
+    const p0: [number, number, number] = [Math.cos(a0) * radius, 0, Math.sin(a0) * radius]
+    const p1: [number, number, number] = [Math.cos(a1) * radius, 0, Math.sin(a1) * radius]
+
+    // Upper facet (outward winding)
+    positions.push(...top, ...p1, ...p0)
+    // Lower facet (outward winding)
+    positions.push(...bottom, ...p0, ...p1)
+  }
+
+  const geom = new THREE.BufferGeometry()
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geom.computeVertexNormals()
+  proceduralGeometries.push(geom)
+  return geom
+}
+
 function makeContactShadow(): THREE.CanvasTexture {
   const c = document.createElement('canvas')
   c.width = 256
@@ -57,15 +83,77 @@ function makeContactShadow(): THREE.CanvasTexture {
   const ctx = c.getContext('2d')
   if (ctx) {
     const g = ctx.createRadialGradient(128, 128, 10, 128, 128, 118)
-    g.addColorStop(0, 'rgba(21, 128, 61, 0.22)')
-    g.addColorStop(0.55, 'rgba(21, 128, 61, 0.07)')
-    g.addColorStop(1, 'rgba(255, 255, 255, 0)')
+    g.addColorStop(0, 'rgba(179, 22, 79, 0.26)')
+    g.addColorStop(0.55, 'rgba(179, 22, 79, 0.08)')
+    g.addColorStop(1, 'rgba(22, 10, 20, 0)')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 256, 256)
   }
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   return t
+}
+
+function recolorTextureToRuby(srcTex: THREE.Texture, maxAniso: number): THREE.CanvasTexture | null {
+  const img = srcTex.image as HTMLImageElement | HTMLCanvasElement | ImageBitmap | undefined
+  if (!img || !('width' in img) || !img.width || !img.height) return null
+  try {
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const ctx = c.getContext('2d')
+    if (!ctx) return null
+    ctx.drawImage(img as CanvasImageSource, 0, 0)
+    const imageData = ctx.getImageData(0, 0, c.width, c.height)
+    const d = imageData.data
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i] / 255
+      const g = d[i + 1] / 255
+      const b = d[i + 2] / 255
+      const maxc = Math.max(r, g, b)
+      const minc = Math.min(r, g, b)
+      const delta = maxc - minc
+      if (delta < 0.04) continue
+      const s = delta / maxc
+      if (s < 0.12) continue
+      let h = 0
+      if (maxc === r) h = ((g - b) / delta) % 6
+      else if (maxc === g) h = (b - r) / delta + 2
+      else h = (r - g) / delta + 4
+      h = (h * 60 + 360) % 360
+      // Only shift emerald green hues into raspberry-ruby
+      if (h < 78 || h > 188) continue
+      const nh = (h + 196) % 360
+      const ns = Math.min(0.95, s * 1.02)
+      const v = maxc
+      const cc = v * ns
+      const hp = nh / 60
+      const x = cc * (1 - Math.abs((hp % 2) - 1))
+      const m = v - cc
+      let rr = 0
+      let gg = 0
+      let bb = 0
+      if (hp < 1) { rr = cc; gg = x }
+      else if (hp < 2) { rr = x; gg = cc }
+      else if (hp < 3) { gg = cc; bb = x }
+      else if (hp < 4) { gg = x; bb = cc }
+      else if (hp < 5) { rr = x; bb = cc }
+      else { rr = cc; bb = x }
+      d[i] = Math.round((rr + m) * 255)
+      d[i + 1] = Math.round((gg + m) * 255)
+      d[i + 2] = Math.round((bb + m) * 255)
+    }
+    ctx.putImageData(imageData, 0, 0)
+    const tex = new THREE.CanvasTexture(c)
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.flipY = srcTex.flipY
+    tex.anisotropy = maxAniso
+    tex.needsUpdate = true
+    recoloredTextures.push(tex)
+    return tex
+  } catch {
+    return null
+  }
 }
 
 watch(
@@ -131,7 +219,7 @@ onMounted(async () => {
     renderer.domElement.style.height = '100%'
     renderer.domElement.style.display = 'block'
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 0.96
+    renderer.toneMappingExposure = 0.94
     renderer.domElement.setAttribute('aria-hidden', 'true')
     host.appendChild(renderer.domElement)
   } catch {
@@ -146,12 +234,12 @@ onMounted(async () => {
   camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 40)
   syncCamera(initW, initH)
 
-  const hemi = new THREE.HemisphereLight('#FFFFFF', '#064E27', 0.45)
-  const key = new THREE.DirectionalLight('#FFFFFF', 2.2)
+  const hemi = new THREE.HemisphereLight('#FFF5F8', '#3B0720', 0.55)
+  const key = new THREE.DirectionalLight('#FFFFFF', 2.3)
   key.position.set(4.5, 5.5, 5.5)
-  const rim = new THREE.DirectionalLight('#4ADE80', 1.4)
+  const rim = new THREE.DirectionalLight('#FB7185', 1.65)
   rim.position.set(-4.5, 2.5, -3.0)
-  const kicker = new THREE.PointLight('#FEF3C7', 6, 16)
+  const kicker = new THREE.PointLight('#FDE68A', 6, 16)
   kicker.position.set(3, -2, 4)
   scene.add(hemi, key, rim, kicker)
 
@@ -177,20 +265,19 @@ onMounted(async () => {
   let cardRight: THREE.Object3D | null = null
   const shards: THREE.Object3D[] = []
 
-  // Base scales from GLB so evolution lerps cleanly to native authored sizes
   const baseScales = new Map<THREE.Object3D, THREE.Vector3>()
   const saveScale = (obj: THREE.Object3D | null) => {
     if (obj) baseScales.set(obj, obj.scale.clone())
   }
 
-  // Procedural Stage 4: ring of 12 emerald diamond micro-sparks
+  // Stage 4: ring of 12 ruby-rose diamond micro-sparks
   sparkGroup = new THREE.Group()
   sparkGeom = new THREE.OctahedronGeometry(0.085, 0)
   sparkGeom.scale(0.85, 1.75, 0.85)
   sparkMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#22C55E'),
-    emissive: new THREE.Color('#15803D'),
-    emissiveIntensity: 0.65,
+    color: new THREE.Color('#FB7185'),
+    emissive: new THREE.Color('#B3164F'),
+    emissiveIntensity: 0.72,
     metalness: 0.25,
     roughness: 0.08,
     clearcoat: 1.0,
@@ -208,17 +295,17 @@ onMounted(async () => {
   sparkGroup.scale.setScalar(0.0001)
   root.add(sparkGroup)
 
-  // Procedural Stage 5: third champagne-silver / emerald crown halo around equator
+  // Stage 5: champagne-gold halo crown around equator
   const crownGeom = new THREE.TorusGeometry(2.08, 0.03, 18, 96)
   const crownMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#D4AF37'),
+    color: new THREE.Color('#E2BE78'),
     metalness: 0.92,
     roughness: 0.14,
     clearcoat: 1.0,
     clearcoatRoughness: 0.04,
-    emissive: new THREE.Color('#15803D'),
-    emissiveIntensity: 0.12,
-    envMapIntensity: 1.4,
+    emissive: new THREE.Color('#8F0F3E'),
+    emissiveIntensity: 0.14,
+    envMapIntensity: 1.45,
   })
   crownRingMesh = new THREE.Mesh(crownGeom, crownMat)
   crownRingMesh.rotation.set(Math.PI * 0.46, 0.18, 0)
@@ -235,45 +322,41 @@ onMounted(async () => {
     const maxAniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 4
 
     const body = clonedRoot.getObjectByName('CrystalBody')
-    if (body && body instanceof THREE.Mesh && body.material instanceof THREE.MeshStandardMaterial) {
+    if (body && body instanceof THREE.Mesh) {
       crystalBodyMesh = body
-      const old = body.material
-      if (old.map) {
-        old.map.anisotropy = maxAniso
-        old.map.needsUpdate = true
-      }
+      body.geometry.dispose()
+      body.geometry = createLaconicPlumbobGeometry(0.84, 1.32, 6)
       body.material = new THREE.MeshPhysicalMaterial({
-        map: old.map,
-        color: new THREE.Color('#109E4E'),
-        roughness: 0.08,
+        color: new THREE.Color('#9E0E42'),
+        roughness: 0.06,
         metalness: 0.24,
         clearcoat: 1.0,
         clearcoatRoughness: 0.03,
-        envMapIntensity: 1.35,
-        emissive: new THREE.Color('#064E27'),
-        emissiveIntensity: 0.18,
+        envMapIntensity: 1.45,
+        emissive: new THREE.Color('#42051C'),
+        emissiveIntensity: 0.14,
         flatShading: true,
       })
     }
 
     const metalRingMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#8D9E94'),
+      color: new THREE.Color('#D4C6CE'),
       metalness: 0.92,
-      roughness: 0.17,
+      roughness: 0.16,
       clearcoat: 0.7,
       clearcoatRoughness: 0.06,
-      envMapIntensity: 1.25,
+      envMapIntensity: 1.35,
     })
 
     const jewelAccentMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#15803D'),
+      color: new THREE.Color('#B3164F'),
       metalness: 0.22,
       roughness: 0.1,
       clearcoat: 1.0,
       clearcoatRoughness: 0.03,
       envMapIntensity: 1.3,
-      emissive: new THREE.Color('#064E27'),
-      emissiveIntensity: 0.14,
+      emissive: new THREE.Color('#590827'),
+      emissiveIntensity: 0.18,
       flatShading: true,
     })
 
@@ -281,12 +364,15 @@ onMounted(async () => {
       if (!(obj instanceof THREE.Mesh)) return
       const n = obj.name
       if (n === 'CrystalCore') {
+        obj.geometry.dispose()
+        obj.geometry = createLaconicPlumbobGeometry(0.46, 0.74, 6)
         crystalCoreMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color('#22C55E'),
-          emissive: new THREE.Color('#15803D'),
-          emissiveIntensity: 0.38,
+          color: new THREE.Color('#E11D60'),
+          emissive: new THREE.Color('#7A0D35'),
+          emissiveIntensity: 0.36,
           roughness: 0.16,
           metalness: 0.1,
+          flatShading: true,
         })
         obj.material = crystalCoreMat
       } else if (n.startsWith('RingInner') || n.startsWith('RingOuter') || n.includes('Node')) {
@@ -298,8 +384,15 @@ onMounted(async () => {
           saveScale(obj)
         }
       } else if (n.startsWith('Card_') && obj.material instanceof THREE.MeshStandardMaterial && obj.material.map) {
-        obj.material.map.anisotropy = maxAniso
-        obj.material.map.needsUpdate = true
+        const clonedMat = obj.material.clone()
+        const recolored = recolorTextureToRuby(obj.material.map, maxAniso)
+        if (recolored) {
+          clonedMat.map = recolored
+        } else if (clonedMat.map) {
+          clonedMat.map.anisotropy = maxAniso
+          clonedMat.map.needsUpdate = true
+        }
+        obj.material = clonedMat
       }
     })
 
@@ -317,7 +410,6 @@ onMounted(async () => {
     saveScale(cardLeft)
     saveScale(cardRight)
 
-    // Initialize visibility cleanly to current stage (no flash of Stage 5 on load)
     const setFactorImmediate = (obj: THREE.Object3D | null, factor: number) => {
       if (!obj) return
       const b = baseScales.get(obj)
@@ -352,7 +444,6 @@ onMounted(async () => {
   })
   resizeObserver.observe(el)
 
-  // Current smooth evolution factors
   let curCrystalMul = 0.88
   let curRingOuter = props.stage >= 2 ? 1 : 0
   let curPlus = props.stage >= 3 ? 1 : 0
@@ -376,15 +467,14 @@ onMounted(async () => {
     const t = clock.getElapsedTime()
     const st = props.stage
 
-    // Target evolution state per stage 1..5
     const tCrystal = [0.88, 0.95, 1.0, 1.04, 1.08][st - 1] ?? 0.88
     const tRingOuter = st >= 2 ? 1 : 0
     const tPlus = st >= 3 ? 1 : 0
     const tCards = st >= 4 ? 1 : 0
     const tSparks = st >= 4 ? 1 : 0
     const tCrown = st >= 5 ? 1 : 0
-    const tRim = st >= 3 ? (st >= 5 ? 2.2 : 1.9) : 1.4
-    const tCoreEm = st >= 5 ? 0.9 : st >= 2 ? 0.54 : 0.38
+    const tRim = st >= 3 ? (st >= 5 ? 2.4 : 2.0) : 1.65
+    const tCoreEm = st >= 5 ? 0.95 : st >= 2 ? 0.62 : 0.48
 
     const alpha = prefersReduced ? 1 : 0.09
     curCrystalMul = lerpScalar(curCrystalMul, tCrystal, alpha)
@@ -470,6 +560,10 @@ onUnmounted(() => {
   sparkMat?.dispose()
   crownRingMesh?.geometry.dispose()
   crownRingMesh?.material.dispose()
+  proceduralGeometries.forEach((g) => g.dispose())
+  proceduralGeometries.length = 0
+  recoloredTextures.forEach((t) => t.dispose())
+  recoloredTextures.length = 0
   clonedRoot?.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       const mat = obj.material
@@ -490,7 +584,7 @@ onUnmounted(() => {
 <template>
   <div
     ref="containerRef"
-    class="relative h-[260px] w-full overflow-hidden touch-none select-none sm:h-[310px]"
+    class="relative z-[2] h-[260px] w-full overflow-hidden touch-none select-none sm:h-[310px]"
     :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"

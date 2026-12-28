@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -14,24 +14,54 @@ const props = withDefaults(
   },
 )
 
+const uid = useId()
+const darkGradId = computed(() => `sym-dark-${uid}`)
+const rubyGradId = computed(() => `sym-ruby-${uid}`)
+
+const clampedStage = computed(() => Math.min(5, Math.max(1, props.stage ?? 1)))
+const leftCx = computed(() => 10 + clampedStage.value * 1.8)
+const rightCx = computed(() => 38 - clampedStage.value * 1.8)
+
 const sizeClass = computed(() => {
-  if (props.size === 'sm') return 'h-6 w-5'
-  if (props.size === 'lg') return 'h-12 w-9'
-  return 'h-8 w-6'
+  if (props.size === 'sm') return 'h-5 w-10'
+  if (props.size === 'lg') return 'h-10 w-20'
+  return 'h-7 w-14'
 })
 </script>
 
 <template>
   <svg
-    viewBox="0 0 36 48"
-    fill="none"
+    viewBox="0 0 48 24"
     class="shrink-0"
     :class="sizeClass"
     aria-hidden="true"
   >
-    <path d="M18 2L33 24L18 46L3 24L18 2Z" fill="#16A34A" />
-    <path d="M18 2L25 24L18 46L11 24L18 2Z" fill="#4ADE80" fill-opacity="0.52" />
-    <path d="M3 24H33L18 46L3 24Z" fill="#14532D" fill-opacity="0.28" />
-    <path d="M18 11L22 24L18 37L14 24L18 11Z" fill="#FFFFFF" fill-opacity="0.34" />
+    <defs>
+      <radialGradient :id="darkGradId" cx="34%" cy="30%" r="72%">
+        <stop offset="0%" stop-color="#6B5A80" />
+        <stop offset="48%" stop-color="#201A2B" />
+        <stop offset="100%" stop-color="#110D18" />
+      </radialGradient>
+      <radialGradient :id="rubyGradId" cx="34%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#F9A8C2" />
+        <stop offset="42%" stop-color="#B3164F" />
+        <stop offset="100%" stop-color="#6D0A30" />
+      </radialGradient>
+    </defs>
+    <circle
+      :cx="leftCx"
+      cy="12"
+      r="7.2"
+      :fill="`url(#${darkGradId})`"
+      class="transition-[cx] duration-300 ease-out"
+    />
+    <circle
+      :cx="rightCx"
+      cy="12"
+      r="7.2"
+      :fill="`url(#${rubyGradId})`"
+      style="mix-blend-mode: multiply"
+      class="transition-[cx] duration-300 ease-out"
+    />
   </svg>
 </template>

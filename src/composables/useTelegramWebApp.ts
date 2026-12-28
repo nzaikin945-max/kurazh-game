@@ -70,7 +70,7 @@ export function useTelegramWebApp() {
       wa.expand()
       wa.disableVerticalSwipes?.()
       wa.setHeaderColor?.('#FFFFFF')
-      wa.setBackgroundColor?.('#F3FAF5')
+      wa.setBackgroundColor?.('#FAF7FA')
       wa.setBottomBarColor?.('#FFFFFF')
     } catch {
       // Browser fallback

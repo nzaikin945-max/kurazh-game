@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#E6F6EC" />
-  <path d="M32 8L50 32L32 56L14 32L32 8Z" fill="#16A34A" />
-  <path d="M32 8L41 32L32 56L23 32L32 8Z" fill="#4ADE80" fill-opacity="0.55" />
-  <path d="M14 32H50L32 56L14 32Z" fill="#15803D" fill-opacity="0.32" />
-  <path d="M32 16L37 32L32 48L27 32L32 16Z" fill="#FFFFFF" fill-opacity="0.4" />
+  <rect width="64" height="64" rx="16" fill="#FCF9FB"/>
+  <defs>
+    <radialGradient id="d1" cx="35%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#5B4D6E"/>
+      <stop offset="52%" stop-color="#201A2B"/>
+      <stop offset="100%" stop-color="#120E19"/>
+    </radialGradient>
+    <radialGradient id="d2" cx="34%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#F6A2BC"/>
+      <stop offset="44%" stop-color="#B3164F"/>
+      <stop offset="100%" stop-color="#6D0A30"/>
+    </radialGradient>
+  </defs>
+  <circle cx="24" cy="32" r="13" fill="url(#d1)"/>
+  <circle cx="40" cy="32" r="13" fill="url(#d2)" style="mix-blend-mode:multiply"/>
 </svg>

@@ -1,22 +1,27 @@
 :root {
-  --sims-canvas: #fafdfb;
+  --sims-canvas: #fcf9fb;
   --sims-white: #ffffff;
-  --sims-mint: #f1f7f3;
-  --sims-soft: #e6f4ec;
-  --sims-chip: #dcf2e5;
-  --sims-line: #d9e6df;
-  --sims-line-strong: #bdd5c7;
-  --sims-hairline: rgba(15, 31, 23, 0.09);
+  --sims-mint: #f6f2f5;
+  --sims-soft: #fbe9ef;
+  --sims-chip: #f6d7e1;
+  --sims-line: #e7dfe5;
+  --sims-line-strong: #d1c4ce;
+  --sims-hairline: rgba(32, 26, 43, 0.09);
 
-  --sims-ink: #0f1f17;
-  --sims-muted: #465e52;
-  --sims-dim: #5a7265;
+  --sims-ink: #201a2b;
+  --sims-muted: #554c60;
+  --sims-dim: #5d5367;
 
-  --sims-green: #15803d;
-  --sims-green-hover: #166534;
-  --sims-green-ink: #166534;
-  --sims-emerald: #15803d;
-  --sims-teal: #15803d;
+  --sims-green: #b3164f;
+  --sims-green-hover: #8f0f3e;
+  --sims-green-ink: #941142;
+  --sims-emerald: #b3164f;
+  --sims-teal: #b3164f;
+
+  --sims-stage-deep: #160a14;
+  --sims-stage-mid: #330e24;
+  --sims-stage-glow: #7a1440;
+  --sims-stage-border: rgba(246, 215, 225, 0.24);
 
   --sims-radius-control: 10px;
   --sims-radius-card: 16px;
@@ -25,19 +30,46 @@
 }
 
 .btn-sims-primary {
+  position: relative;
+  overflow: hidden;
   background-color: var(--sims-green);
   color: #ffffff;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(15, 31, 23, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 6px rgba(32, 26, 43, 0.14);
   transition:
     background-color 0.16s var(--sims-ease),
     border-color 0.16s var(--sims-ease),
+    box-shadow 0.2s var(--sims-ease),
     transform 0.14s var(--sims-ease);
+}
+
+.btn-sims-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.55s var(--sims-ease);
+  pointer-events: none;
 }
 
 .btn-sims-primary:hover {
   background-color: var(--sims-green-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 6px 16px -6px rgba(143, 15, 62, 0.45);
+}
+
+.btn-sims-primary:hover::after {
+  transform: translateX(110%);
 }
 
 .btn-sims-primary:active {
@@ -65,13 +97,27 @@
   transform: scale(0.985);
 }
 
+/* Liquid Glass sticky header & floating HUD pills */
 .sims-header-glass {
-  background: rgba(250, 253, 251, 0.92);
-  backdrop-filter: saturate(140%) blur(12px);
-  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  background: rgba(255, 252, 254, 0.78);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow:
+    inset 0 -1px 0 rgba(32, 26, 43, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-/* Smooth green stage slider */
+.liquid-glass-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  backdrop-filter: saturate(170%) blur(14px);
+  -webkit-backdrop-filter: saturate(170%) blur(14px);
+  border: 1px solid rgba(255, 232, 240, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 6px 18px -10px rgba(10, 4, 12, 0.45);
+}
+
+/* Smooth raspberry-plum stage slider */
 input[type='range'].stage-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -93,7 +139,7 @@ input[type='range'].stage-slider::-webkit-slider-thumb {
   border-radius: 9999px;
   background: #ffffff;
   border: 2px solid var(--sims-green);
-  box-shadow: 0 1px 3px rgba(15, 31, 23, 0.16);
+  box-shadow: 0 2px 6px rgba(32, 26, 43, 0.18);
   transition:
     transform 0.16s var(--sims-ease),
     border-color 0.16s var(--sims-ease);
@@ -111,7 +157,7 @@ input[type='range'].stage-slider::-moz-range-thumb {
   border-radius: 9999px;
   background: #ffffff;
   border: 2px solid var(--sims-green);
-  box-shadow: 0 1px 3px rgba(15, 31, 23, 0.16);
+  box-shadow: 0 2px 6px rgba(32, 26, 43, 0.18);
   transition:
     transform 0.16s var(--sims-ease),
     border-color 0.16s var(--sims-ease);
@@ -123,9 +169,44 @@ input[type='range'].stage-slider:active::-moz-range-thumb {
   border-color: var(--sims-green-hover);
 }
 
+.font-display {
+  font-family: 'Yeseva One', Georgia, serif;
+  font-weight: 400;
+}
+
 .font-serif-italic {
   font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+/* Signature converging-dots sympathy track (from Claude) */
+.meet {
+  position: relative;
+  height: 14px;
+  width: 100%;
+  background: linear-gradient(var(--sims-ink), var(--sims-ink)) center / 100% 1px no-repeat;
+}
+
+.meet i {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #5b4d6e 0%, var(--sims-ink) 62%, #120e19 100%);
+  box-shadow: 0 1px 4px rgba(32, 26, 43, 0.25);
+  transition:
+    left 0.5s var(--sims-ease),
+    right 0.5s var(--sims-ease);
+}
+
+.meet i + i {
+  background: radial-gradient(circle at 34% 30%, #f6a2bc 0%, var(--sims-green) 58%, #6d0a30 100%);
+  mix-blend-mode: multiply;
 }
 
 /* Purposeful one-shot GPU animations */
@@ -155,7 +236,6 @@ input[type='range'].stage-slider:active::-moz-range-thumb {
   }
 }
 
-/* One-shot compatibility classes (replaced infinite idle loops) */
 .animate-talk-gesture {
   animation: companion-enter 0.28s var(--sims-ease) both;
   transform-origin: bottom center;
@@ -242,12 +322,12 @@ input[type='range'].stage-slider:active::-moz-range-thumb {
   .animate-peek-wiggle,
   .animate-bubble-pop,
   .animate-card-stack-settle {
-    animation: none !important;
+    animation: none;
   }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  .meet i {
+    transition: none;
+  }
+  .btn-sims-primary::after {
+    display: none;
   }
 }

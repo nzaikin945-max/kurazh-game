@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { ArrowRight, Check, MessageCircle, SkipForward } from 'lucide-vue-next'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { AnimatePresence, motion } from 'motion-v'
+import { ArrowRight, Check, ChevronDown, MessageCircle, SkipForward } from 'lucide-vue-next'
 import InteractiveCard from '@/components/shared/InteractiveCard.vue'
 import SimsMetersHud from '@/components/shared/SimsMetersHud.vue'
 import { BRAND } from '@/config/brand'
@@ -13,6 +14,18 @@ const appUrl = `${base}app/`
 const activeIdx = ref(0)
 const sympathy = ref(32)
 const fx = ref<FloatFx[]>([])
+const openSituation = ref<string | null>(DATE_SITUATIONS[0].id)
+const reducedMotion = ref(false)
+let motionQuery: MediaQueryList | undefined
+function updateMotionPreference() {
+  reducedMotion.value = motionQuery?.matches ?? false
+}
+onMounted(() => {
+  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  updateMotionPreference()
+  motionQuery.addEventListener('change', updateMotionPreference)
+})
+onUnmounted(() => motionQuery?.removeEventListener('change', updateMotionPreference))
 let fxSeq = 1
 
 const activeCard = computed(() => DEMO_CARDS[activeIdx.value].card)
@@ -63,33 +76,52 @@ function handleSkip() {
 <template>
   <section id="demo" class="overflow-x-clip border-t border-sims-line bg-sims-canvas py-16 sm:py-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <!-- Compact 3-column situations strip (Website-Sale Rule 49) -->
-      <div class="grid gap-4 md:grid-cols-3">
+      <div class="situations-layout">
+        <div>
+          <div class="section-rule" aria-hidden="true"></div>
+          <h2 class="section-heading">Когда пригодится игра</h2>
+          <p class="mt-3 max-w-sm text-base leading-relaxed text-sims-muted">
+            Выберите ситуацию и посмотрите, как может помочь следующая карта.
+          </p>
+        </div>
+        <div class="situations-list">
         <article
           v-for="item in DATE_SITUATIONS"
           :key="item.id"
-          class="flex flex-col rounded-[14px] border border-sims-line bg-sims-white p-5"
+          class="situation-row"
         >
-          <span class="font-mono text-xs font-medium text-sims-green-ink">
-            {{ item.code }}
-          </span>
-          <h3 class="mt-2 text-base font-semibold leading-snug text-sims-ink">
-            {{ item.situation }}
+          <h3>
+            <button type="button" class="situation-toggle"
+              :aria-expanded="openSituation === item.id"
+              @click="openSituation = openSituation === item.id ? null : item.id">
+              <span class="font-mono text-xs text-sims-green-ink">{{ item.code }}</span>
+              <span class="flex-1">{{ item.situation }}</span>
+              <ChevronDown class="h-5 w-5 shrink-0 text-sims-green-ink transition-transform"
+                :class="{ 'rotate-180': openSituation === item.id }" aria-hidden="true" />
+            </button>
           </h3>
-          <p class="mt-1.5 text-sm font-normal leading-relaxed text-sims-muted">
-            {{ item.problem }}
-          </p>
-          <p class="mt-auto border-t border-sims-line pt-3 text-xs font-medium leading-relaxed text-sims-green-ink">
-            {{ item.fix }}
-          </p>
+          <AnimatePresence :initial="false">
+            <motion.div v-if="openSituation === item.id" :key="item.id"
+              :initial="reducedMotion ? false : { height: 0, opacity: 0 }"
+              :animate="{ height: 'auto', opacity: 1 }"
+              :exit="{ height: 0, opacity: 0 }"
+              :transition="{ duration: reducedMotion ? 0 : 0.24 }"
+              class="overflow-hidden">
+              <div class="situation-detail">
+                <p class="text-sm leading-relaxed text-sims-muted">{{ item.problem }}</p>
+                <p class="mt-2 text-sm leading-relaxed text-sims-green-ink">{{ item.fix }}</p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </article>
+        </div>
       </div>
 
       <div class="mt-12 grid items-start gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-12">
         <!-- Left Intro + Large Interactive Max & Liya Characters -->
         <div class="min-w-0 lg:col-span-5">
-          <h2 class="text-3xl font-semibold leading-tight tracking-tight text-sims-ink sm:text-[40px]">
-            Попробуйте <span class="font-serif-italic font-normal text-sims-green">прямо сейчас</span>
+          <h2 class="font-display text-3xl leading-tight tracking-tight text-sims-ink sm:text-[40px]">
+            Попробуйте <span class="font-serif-italic font-semibold text-sims-green">прямо сейчас</span>
           </h2>
           <p class="mt-3 text-base font-normal leading-relaxed text-sims-muted">
             Нажмите на Макса или Лию — они выйдут вперёд и подскажут живой ход для текущей карты.

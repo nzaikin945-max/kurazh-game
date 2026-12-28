@@ -109,7 +109,7 @@ onUnmounted(() => {
           alt=""
           aria-hidden="true"
           decoding="async"
-          class="h-full w-auto max-w-none object-contain object-right-bottom drop-shadow-[-5px_4px_10px_rgba(15,31,23,0.14)]"
+          class="h-full w-auto max-w-none object-contain object-right-bottom drop-shadow-[-5px_4px_10px_rgba(32,26,43,0.16)]"
         />
       </span>
     </button>
@@ -142,7 +142,7 @@ onUnmounted(() => {
       >
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p class="text-sm font-semibold text-sims-ink">{{ info.name }}</p>
+            <p class="font-hand text-2xl font-semibold leading-none text-sims-green">{{ info.name }}</p>
           </div>
           <button
             type="button"
@@ -160,7 +160,7 @@ onUnmounted(() => {
         </p>
 
         <p class="mt-3 rounded-[10px] border border-sims-line bg-sims-canvas px-3 py-2 text-xs leading-snug text-sims-muted">
-          <span class="font-semibold text-sims-green-ink">От Саши:</span>
+          <span class="font-hand mr-1 text-base font-semibold text-sims-green-ink">От Саши:</span>
           {{ sashaNote }}
         </p>
 
@@ -180,7 +180,7 @@ onUnmounted(() => {
           alt=""
           aria-hidden="true"
           decoding="async"
-          class="h-full w-full object-contain object-bottom drop-shadow-[0_12px_20px_rgba(15,31,23,0.16)]"
+          class="h-full w-full object-contain object-bottom drop-shadow-[0_12px_20px_rgba(32,26,43,0.18)]"
           :class="isOpen ? 'animate-companion-enter' : ''"
         />
       </div>

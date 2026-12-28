@@ -29,13 +29,13 @@ const dashOffset = computed(() => circumference * (1 - timer.progress.value))
   <div class="flex items-center gap-4 rounded-2xl border border-sims-line bg-sims-mint p-4">
     <div class="relative flex h-20 w-20 shrink-0 items-center justify-center">
       <svg class="h-full w-full -rotate-90" viewBox="0 0 88 88" aria-hidden="true">
-        <circle cx="44" cy="44" :r="radius" fill="none" stroke="#D8EAE0" stroke-width="6" />
+        <circle cx="44" cy="44" :r="radius" fill="none" stroke="var(--sims-soft)" stroke-width="6" />
         <circle
           cx="44"
           cy="44"
           :r="radius"
           fill="none"
-          stroke="#15803D"
+          stroke="var(--sims-green)"
           stroke-width="6"
           stroke-linecap="round"
           :stroke-dasharray="circumference"

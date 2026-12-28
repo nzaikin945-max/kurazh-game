@@ -54,17 +54,15 @@ const scaleX = computed(() => pct.value / 100)
     </div>
 
     <div
-      class="relative h-2 w-full overflow-hidden rounded-full bg-sims-soft"
+      class="meet"
       role="progressbar"
       :aria-valuenow="pct"
       aria-valuemin="0"
       aria-valuemax="100"
       aria-label="Шкала симпатии"
     >
-      <div
-        class="h-full w-full origin-left rounded-full bg-sims-green transition-transform duration-500 ease-out"
-        :style="{ transform: `scaleX(${scaleX})` }"
-      ></div>
+      <i :style="{ left: `calc((100% - 14px) * ${scaleX / 2})` }"></i>
+      <i :style="{ right: `calc((100% - 14px) * ${scaleX / 2})` }"></i>
     </div>
   </div>
 </template>

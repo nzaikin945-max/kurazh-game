@@ -22,7 +22,7 @@ onMounted(async () => {
       width: 288,
       margin: 2,
       color: {
-        dark: '#0F1F17',
+        dark: '#201A2B',
         light: '#FFFFFF',
       },
       errorCorrectionLevel: 'M',
@@ -50,7 +50,7 @@ function openDoc(key: 'rules' | 'privacy') {
             <PlumbobDiamond :stage="1" size="sm" />
             <span>{{ APP_NAME }}</span>
           </div>
-          <h2 class="mt-3 text-2xl font-semibold leading-tight tracking-tight text-sims-ink sm:text-[34px]">
+          <h2 class="font-display mt-3 text-2xl leading-tight tracking-tight text-sims-ink sm:text-[34px]">
             Положите телефон на стол — первые 7 карт открыты сразу
           </h2>
           <p class="mt-3 text-sm font-normal text-sims-muted sm:text-base">

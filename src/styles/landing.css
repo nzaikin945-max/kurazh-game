@@ -1,0 +1,554 @@
+/* Landing page — unified plum-raspberry editorial system */
+.hero-section {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(40px, 5.5vw, 84px) 0 clamp(52px, 6.5vw, 96px);
+  background:
+    radial-gradient(ellipse at 86% 18%, rgba(246, 215, 225, 0.42), transparent 44%),
+    radial-gradient(ellipse at 6% 90%, rgba(251, 233, 239, 0.5), transparent 40%),
+    var(--sims-canvas);
+}
+
+.hero-grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.hero-title {
+  max-width: 15ch;
+  color: var(--sims-ink);
+  font-family: 'Yeseva One', Georgia, serif;
+  font-size: clamp(38px, 4.6vw, 62px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.hero-title em {
+  color: var(--sims-green);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.hero-last {
+  white-space: nowrap;
+}
+
+.hero-description {
+  max-width: 48ch;
+  margin-top: 20px;
+  color: var(--sims-muted);
+  font-size: clamp(16px, 1.35vw, 18px);
+  line-height: 1.6;
+}
+
+.hero-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 22px;
+  color: var(--sims-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.hero-proof li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-proof svg {
+  color: var(--sims-green);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 26px;
+}
+
+.hero-primary,
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+.hero-primary {
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: 15px;
+}
+
+.header-cta {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.header-cta-short {
+  display: none;
+}
+
+.hero-secondary,
+.hero-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-secondary {
+  min-height: 44px;
+  color: var(--sims-green-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--sims-line-strong);
+  text-underline-offset: 5px;
+  transition: color 0.16s var(--sims-ease), text-decoration-color 0.16s var(--sims-ease);
+}
+
+.hero-secondary:hover {
+  color: var(--sims-ink);
+  text-decoration-color: var(--sims-green);
+}
+
+.hero-note {
+  margin-top: 10px;
+  color: var(--sims-dim);
+  font-size: 13px;
+}
+
+.hero-note svg {
+  color: var(--sims-green);
+}
+
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 0;
+  max-width: 440px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid var(--sims-line);
+}
+
+.hero-facts > div {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 18px;
+  border-left: 1px solid var(--sims-line);
+}
+
+.hero-facts > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.hero-facts strong {
+  color: var(--sims-ink);
+  font-family: 'Yeseva One', Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-facts span {
+  color: var(--sims-dim);
+  font-size: 13px;
+}
+
+.hero-demo {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--sims-white);
+  box-shadow: 0 24px 60px -28px rgba(32, 26, 43, 0.28), 0 0 0 1px var(--sims-line-strong);
+}
+
+.demo-visual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 50px 16px 42px;
+  background: radial-gradient(ellipse at 50% 42%, #7a1440 0%, #3d0d27 48%, #1e0918 78%, var(--sims-stage-deep) 100%);
+}
+
+.demo-orbits {
+  position: absolute;
+  z-index: 1;
+  top: 48%;
+  left: 50%;
+  width: min(76%, 320px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.demo-orbits i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(252, 215, 228, 0.2);
+  border-radius: 50%;
+}
+
+.orbit-motion {
+  position: absolute;
+  inset: 0;
+}
+
+.demo-orbits i:nth-child(2) {
+  inset: 13%;
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.demo-orbits i:nth-child(3) {
+  inset: 26%;
+  opacity: 0.55;
+}
+
+.demo-topline,
+.demo-visual-caption {
+  position: absolute;
+  z-index: 3;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.demo-topline {
+  top: 14px;
+}
+
+.demo-visual-caption {
+  bottom: 12px;
+}
+
+.demo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  color: #fceaf0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.demo-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff7ba5;
+  box-shadow: 0 0 8px rgba(255, 123, 165, 0.85);
+}
+
+.demo-count,
+.demo-percent {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-drag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.demo-controls {
+  padding: 18px 20px 20px;
+}
+
+.demo-label,
+.demo-card-title {
+  color: var(--sims-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.demo-percent {
+  color: var(--sims-green-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.demo-steps {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.demo-steps button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.demo-steps button span {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--sims-soft);
+  transition: background-color 0.18s var(--sims-ease);
+}
+
+.demo-steps button.is-filled span {
+  background: var(--sims-green);
+}
+
+.demo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--sims-mint);
+}
+
+.demo-card-prompt {
+  margin-top: 3px;
+  color: var(--sims-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.demo-next {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--sims-line-strong);
+  border-radius: 9999px;
+  background: var(--sims-white);
+  color: var(--sims-green-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s var(--sims-ease), border-color 0.16s var(--sims-ease);
+}
+
+.demo-next:hover {
+  background: var(--sims-soft);
+  border-color: var(--sims-green);
+}
+
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sims-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.16s var(--sims-ease);
+}
+
+.header-link:hover {
+  color: var(--sims-green-ink);
+}
+
+.header-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--sims-line-strong);
+  border-radius: 9999px;
+  color: var(--sims-ink);
+  background: var(--sims-white);
+}
+
+.mobile-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+  padding: 4px 16px 12px;
+  border-top: 1px solid var(--sims-line);
+}
+
+section[id] {
+  scroll-margin-top: 76px;
+}
+
+.situations-layout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+.section-rule {
+  width: 52px;
+  height: 3px;
+  margin-bottom: 16px;
+  border-radius: 9999px;
+  background: var(--sims-green);
+}
+
+.section-heading {
+  max-width: 14ch;
+  color: var(--sims-ink);
+  font-family: 'Yeseva One', Georgia, serif;
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.situations-list {
+  border-top: 1px solid var(--sims-line-strong);
+}
+
+.situation-row {
+  border-bottom: 1px solid var(--sims-line-strong);
+}
+
+.situation-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 4px;
+  color: var(--sims-ink);
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.16s var(--sims-ease);
+}
+
+.situation-toggle:hover {
+  color: var(--sims-green-ink);
+}
+
+.situation-detail {
+  max-width: 65ch;
+  padding: 0 30px 18px 38px;
+}
+
+.situation-detail p:last-child {
+  font-weight: 500;
+}
+
+@media (min-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1.04fr 0.96fr;
+  }
+  .situations-layout {
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 72px;
+  }
+  .demo-visual {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+}
+
+@media (min-width: 768px) {
+  .header-menu-toggle,
+  .mobile-navigation {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: clamp(34px, 10vw, 44px);
+  }
+  .hero-facts {
+    margin-top: 22px;
+    padding-top: 16px;
+  }
+  .hero-facts > div {
+    padding: 0 12px;
+  }
+  .hero-facts strong {
+    font-size: 22px;
+  }
+  .demo-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .demo-next {
+    align-self: flex-end;
+  }
+  .header-cta {
+    padding: 0 14px;
+  }
+  .demo-visual-caption {
+    right: 12px;
+    left: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .header-cta-full {
+    display: none;
+  }
+  .header-cta-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-grid {
+    gap: 0;
+  }
+  .hero-copy {
+    display: contents;
+  }
+  .hero-title {
+    order: 1;
+  }
+  .hero-description {
+    order: 2;
+    margin-top: 12px;
+  }
+  .hero-proof {
+    order: 3;
+    margin-top: 14px;
+  }
+  .hero-actions {
+    order: 4;
+    margin-top: 18px;
+  }
+  .hero-note {
+    order: 5;
+    margin-top: 6px;
+  }
+  .hero-demo {
+    order: 6;
+    margin-top: 24px;
+  }
+  .hero-facts {
+    order: 7;
+    margin-top: 22px;
+  }
+}

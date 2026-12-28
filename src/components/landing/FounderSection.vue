@@ -55,13 +55,10 @@ const editorialImg = `${base}founder/alex-editorial.jpg`
 
         <!-- Right Authentic Bio -->
         <div class="min-w-0 lg:col-span-6">
-          <p class="font-mono text-xs font-medium text-sims-green-ink">
-            Кто придумал игру
-          </p>
-          <h2 class="mt-2.5 text-3xl font-semibold leading-tight tracking-tight text-sims-ink sm:text-[40px]">
+          <h2 class="font-display text-3xl leading-tight tracking-tight text-sims-ink sm:text-[40px]">
             {{ FOUNDER_BIO.name }}
           </h2>
-          <p class="mt-1.5 text-sm font-medium text-sims-muted">
+          <p class="mt-1.5 text-sm font-medium text-sims-green-ink">
             {{ FOUNDER_BIO.role }}
           </p>
 
@@ -94,12 +91,12 @@ const editorialImg = `${base}founder/alex-editorial.jpg`
       <!-- Authentic principles distilled from Alexander's Telegram channel -->
       <div class="mt-14 border-t border-sims-line pt-12">
         <div>
-          <p class="font-mono text-xs font-medium text-sims-green-ink">
-            Из тетрадок Саши
-          </p>
-          <h3 class="mt-1.5 text-2xl font-semibold tracking-tight text-sims-ink sm:text-[28px]">
-            Четыре правила <span class="font-serif-italic font-normal text-sims-green">живого вечера</span>
+          <h3 class="font-display text-2xl tracking-tight text-sims-ink sm:text-[30px]">
+            Четыре правила <span class="font-serif-italic font-semibold text-sims-green">живого вечера</span>
           </h3>
+          <p class="mt-1.5 text-sm text-sims-muted">
+            Из тетрадок Саши — то, что работает на реальной встрече
+          </p>
         </div>
 
         <div class="mt-6 grid gap-4 sm:grid-cols-2">

@@ -33,6 +33,24 @@ function appKeyboard() {
   }
 }
 
+async function syncBotMetadata() {
+  await tg('setChatMenuButton', {
+    menu_button: {
+      type: 'web_app',
+      text: 'Играть',
+      web_app: { url: APP_URL },
+    },
+  })
+  await tg('setMyCommands', {
+    commands: [
+      { command: 'start', description: 'Открыть игру «Симпатия»' },
+      { command: 'play', description: 'Запустить колоду сразу' },
+      { command: 'rules', description: 'Правила и границы (18+)' },
+      { command: 'site', description: 'Открыть сайт с демо' },
+    ],
+  })
+}
+
 async function handleMessage(msg) {
   const chatId = msg.chat?.id
   const text = (msg.text || '').trim()
@@ -74,6 +92,7 @@ async function handleMessage(msg) {
 }
 
 async function run() {
+  await syncBotMetadata()
   let offset = 0
   console.log('Bot responder started for APP_URL:', APP_URL)
   while (true) {

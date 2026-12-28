@@ -27,11 +27,11 @@ function isUnlocked(id: StageId): boolean {
 <template>
   <section class="flex flex-1 flex-col justify-between gap-6 bg-sims-canvas px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5">
     <div>
-      <div class="min-w-0">
-        <h1 class="text-2xl font-semibold leading-tight tracking-tight text-sims-ink">
+      <div class="start-intro">
+        <h1 class="font-display text-2xl leading-tight tracking-tight text-white">
           {{ userName ? `Свидание, ${userName}` : 'Выберите стадию' }}
         </h1>
-        <p class="mt-1 text-sm text-sims-muted">
+        <p class="mt-1.5 text-sm text-[#F6D7E1]">
           Один телефон на двоих
         </p>
       </div>
@@ -52,7 +52,7 @@ function isUnlocked(id: StageId): boolean {
               ? 'border-sims-green bg-sims-white shadow-btn'
               : isUnlocked(stage.id)
                 ? 'border-sims-line bg-sims-white hover:border-sims-line-strong hover:bg-sims-mint/60'
-                : 'border-sims-line/70 bg-sims-mint/60 opacity-80 hover:border-sims-line-strong'
+                : 'border-sims-line/80 bg-sims-mint/80 hover:border-sims-line-strong'
           "
           @click="isUnlocked(stage.id) ? emit('selectStage', stage.id) : emit('unlockDemo')"
         >
@@ -108,3 +108,29 @@ function isUnlocked(id: StageId): boolean {
     </button>
   </section>
 </template>
+
+<style scoped>
+.start-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid rgba(246, 215, 225, 0.25);
+  border-radius: 20px;
+  background: linear-gradient(125deg, #220d1e, #6e1038);
+}
+.start-intro::after {
+  position: absolute;
+  z-index: -1;
+  top: -40px;
+  right: -40px;
+  width: 130px;
+  height: 130px;
+  border: 1px solid rgba(246, 215, 225, 0.24);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 15px rgba(246, 215, 225, 0.08),
+    0 0 0 30px rgba(246, 215, 225, 0.05);
+  content: '';
+}
+</style>
