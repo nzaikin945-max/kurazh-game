@@ -1,4 +1,4 @@
-// Minimal zero-dependency Telegram bot responder for @malinka_18_bot («БЛИЖЕ»)
+// Minimal zero-dependency Telegram bot responder for @malinka_18_bot («Симпатия»)
 // Requires Node.js 20+ and BOT_TOKEN environment variable (never hardcode tokens!).
 // Run: BOT_TOKEN=your_token node bot/bot.mjs
 
@@ -20,20 +20,15 @@ async function tg(method, body) {
     body: JSON.stringify(body),
   })
   const data = await res.json()
-  if (!data.ok) {
-    console.error(`Telegram API ${method} failed:`, data)
-  }
+  if (!data.ok) console.error(`Telegram API ${method} failed:`, data)
   return data
 }
 
 function appKeyboard() {
   return {
     inline_keyboard: [
-      [{ text: 'Открыть «БЛИЖЕ»', web_app: { url: APP_URL } }],
-      [
-        { text: 'Угадай выбор', web_app: { url: `${APP_URL}?mode=guess` } },
-        { text: 'Сайт с демо', url: SITE_URL },
-      ],
+      [{ text: 'Открыть «Симпатию»', web_app: { url: APP_URL } }],
+      [{ text: 'Сайт с демо', url: SITE_URL }],
     ],
   }
 }
@@ -47,14 +42,12 @@ async function handleMessage(msg) {
     await tg('sendMessage', {
       chat_id: chatId,
       text: [
-        '<b>БЛИЖЕ (18+)</b> — игра для свидания в стиле The Sims на одном телефоне.',
+        '<b>Симпатия</b> — игра для свидания на одном телефоне.',
         '',
-        '• Шкалы «Контакт» и «Химия», 5 мудлетов от лёгкости до «На грани»',
-        '• 35 живых карточек-действий: Флирт, Движ, Откровенно, Смелее 18+',
-        '• Помощники Макс и Лия с короткими подсказками',
+        '• 5 стадий от знакомства до притяжения',
+        '• 35 живых действий, угадайки и таймер пауз',
+        '• Подсказки от Макса и Лии в один тап',
         '• Первая стадия — бесплатно',
-        '',
-        'Нажми кнопку ниже, чтобы открыть игру:',
       ].join('\n'),
       parse_mode: 'HTML',
       reply_markup: appKeyboard(),
@@ -65,14 +58,7 @@ async function handleMessage(msg) {
   if (text.startsWith('/rules')) {
     await tg('sendMessage', {
       chat_id: chatId,
-      text: [
-        '<b>Правила и границы (18+)</b>',
-        '',
-        '• Игра создана для двух совершеннолетних участников.',
-        '• Любую карту можно пропустить сразу и без объяснений.',
-        '• Без мата, давления и пошлости — только игра, смех и взаимное согласие.',
-      ].join('\n'),
-      parse_mode: 'HTML',
+      text: 'Любую карту можно пропустить без штрафов. Тактильные задания выполняются только по взаимному согласию.',
       reply_markup: appKeyboard(),
     })
     return
@@ -81,10 +67,8 @@ async function handleMessage(msg) {
   if (text.startsWith('/site')) {
     await tg('sendMessage', {
       chat_id: chatId,
-      text: `Сайт игры с живым демо и 3D-кристаллом: ${SITE_URL}`,
-      reply_markup: {
-        inline_keyboard: [[{ text: 'Открыть сайт', url: SITE_URL }]],
-      },
+      text: `Сайт игры: ${SITE_URL}`,
+      reply_markup: { inline_keyboard: [[{ text: 'Открыть сайт', url: SITE_URL }]] },
     })
   }
 }
@@ -92,7 +76,6 @@ async function handleMessage(msg) {
 async function run() {
   let offset = 0
   console.log('Bot responder started for APP_URL:', APP_URL)
-
   while (true) {
     try {
       const res = await fetch(`${API}/getUpdates?timeout=25&offset=${offset}`)
@@ -100,9 +83,7 @@ async function run() {
       if (data.ok && Array.isArray(data.result)) {
         for (const update of data.result) {
           offset = update.update_id + 1
-          if (update.message) {
-            await handleMessage(update.message)
-          }
+          if (update.message) await handleMessage(update.message)
         }
       }
     } catch (err) {

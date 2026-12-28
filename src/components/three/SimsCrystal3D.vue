@@ -6,11 +6,9 @@ import { loadSimsCrystalGltf } from './gltfCache'
 
 const props = withDefaults(
   defineProps<{
-    moodStage?: number
     pulseKey?: number
   }>(),
   {
-    moodStage: 1,
     pulseKey: 0,
   },
 )
@@ -18,65 +16,87 @@ const props = withDefaults(
 const containerRef = ref<HTMLElement | null>(null)
 const canvasHostRef = ref<HTMLElement | null>(null)
 const isReady = ref(false)
+const isDragging = ref(false)
 const posterUrl = `${import.meta.env.BASE_URL}renders/sims-crystal.webp`
-
-const STAGE_HEX: Record<number, string> = {
-  1: '#22C55E',
-  2: '#10B981',
-  3: '#38BDF8',
-  4: '#F59E0B',
-  5: '#F97316',
-}
 
 let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene | null = null
 let camera: THREE.PerspectiveCamera | null = null
 let pmrem: THREE.PMREMGenerator | null = null
 let envRT: THREE.WebGLRenderTarget | null = null
+let shadowTex: THREE.CanvasTexture | null = null
+let clonedRoot: THREE.Object3D | null = null
 let rafId = 0
 let resizeObserver: ResizeObserver | null = null
-let pointerX = 0
-let pointerY = 0
-let smoothX = 0
-let smoothY = 0
-let spinBoost = 0
 let disposed = false
+let prefersReduced = false
 
-let crystalMat: THREE.MeshStandardMaterial | null = null
-let coreMat: THREE.MeshStandardMaterial | null = null
-let moodLight: THREE.PointLight | null = null
-const targetColor = new THREE.Color(STAGE_HEX[props.moodStage] ?? '#22C55E')
+let dragStartX = 0
+let dragStartY = 0
+let rotY = 0.25
+let rotX = 0.08
+let velY = 0.008
+let velX = 0
+let spinBoost = 0
 
-watch(
-  () => props.moodStage,
-  (stage) => {
-    targetColor.set(STAGE_HEX[stage] ?? '#22C55E')
-  },
-)
+function makeContactShadow(): THREE.CanvasTexture {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 256
+  const ctx = c.getContext('2d')
+  if (ctx) {
+    const g = ctx.createRadialGradient(128, 128, 10, 128, 128, 118)
+    g.addColorStop(0, 'rgba(21, 128, 61, 0.2)')
+    g.addColorStop(0.55, 'rgba(21, 128, 61, 0.07)')
+    g.addColorStop(1, 'rgba(255, 255, 255, 0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 256, 256)
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
 
 watch(
   () => props.pulseKey,
   () => {
-    spinBoost = 0.22
+    if (!prefersReduced) spinBoost = 0.24
   },
 )
 
 function syncCamera(w: number, h: number) {
   if (!camera) return
   const aspect = w / Math.max(1, h)
-  const fit = aspect < 1 ? 1 / Math.max(0.72, aspect) : 1
+  const fit = aspect < 1.05 ? 1.05 / Math.max(0.7, aspect) : 1
   camera.aspect = aspect
-  camera.position.set(0, 0.15, 5.2 * fit)
+  camera.position.set(0, 0.25, 6.2 * fit)
   camera.lookAt(0, 0, 0)
   camera.updateProjectionMatrix()
 }
 
+function onPointerDown(e: PointerEvent) {
+  isDragging.value = true
+  dragStartX = e.clientX
+  dragStartY = e.clientY
+  velY = 0
+  velX = 0
+  ;(e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId)
+}
+
 function onPointerMove(e: PointerEvent) {
-  const el = containerRef.value
-  if (!el) return
-  const rect = el.getBoundingClientRect()
-  pointerX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1
-  pointerY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1
+  if (!isDragging.value) return
+  const dx = e.clientX - dragStartX
+  const dy = e.clientY - dragStartY
+  dragStartX = e.clientX
+  dragStartY = e.clientY
+  velY = dx * 0.012
+  velX = dy * 0.008
+  rotY += velY
+  rotX = Math.max(-0.45, Math.min(0.45, rotX + velX))
+}
+
+function onPointerUp() {
+  isDragging.value = false
 }
 
 onMounted(async () => {
@@ -84,15 +104,17 @@ onMounted(async () => {
   const host = canvasHostRef.value
   if (!el || !host) return
 
-  const initW = Math.max(120, el.clientWidth || 280)
-  const initH = Math.max(120, el.clientHeight || 280)
+  prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  const initW = Math.max(140, el.clientWidth || 360)
+  const initH = Math.max(140, el.clientHeight || 320)
 
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2))
     renderer.setSize(initW, initH)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.2
+    renderer.toneMappingExposure = 1.08
+    renderer.domElement.setAttribute('aria-hidden', 'true')
     host.appendChild(renderer.domElement)
   } catch {
     return
@@ -103,44 +125,64 @@ onMounted(async () => {
   envRT = pmrem.fromScene(new RoomEnvironment(), 0.04)
   scene.environment = envRT.texture
 
-  camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 30)
+  camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 40)
   syncCamera(initW, initH)
 
-  const key = new THREE.DirectionalLight('#FFFFFF', 1.5)
+  const hemi = new THREE.HemisphereLight('#FFFFFF', '#DCFCE7', 0.9)
+  const key = new THREE.DirectionalLight('#FFFFFF', 1.6)
   key.position.set(4, 5, 6)
-  const rimCyan = new THREE.PointLight('#38BDF8', 8, 16)
-  rimCyan.position.set(-3.5, 1.5, 3)
-  moodLight = new THREE.PointLight(targetColor.clone(), 12, 16)
-  moodLight.position.set(1.8, -1.2, 3.2)
-  scene.add(key, rimCyan, moodLight)
+  const rim = new THREE.PointLight('#4ADE80', 10, 18)
+  rim.position.set(-4, 2, 3)
+  scene.add(hemi, key, rim)
+
+  shadowTex = makeContactShadow()
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.2, 1.4),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
+  )
+  shadow.position.set(0, -1.78, 0)
+  shadow.rotation.x = -Math.PI * 0.48
+  scene.add(shadow)
 
   const root = new THREE.Group()
   scene.add(root)
 
   let ringInner: THREE.Object3D | null = null
   let ringOuter: THREE.Object3D | null = null
-  let crystalBody: THREE.Object3D | null = null
+  let plus1: THREE.Object3D | null = null
+  let plus2: THREE.Object3D | null = null
+  let cardLeft: THREE.Object3D | null = null
+  let cardRight: THREE.Object3D | null = null
 
   try {
     const gltf = await loadSimsCrystalGltf()
     if (disposed) return
 
-    const clone = gltf.scene.clone(true)
-    root.add(clone)
+    clonedRoot = gltf.scene.clone(true)
+    root.add(clonedRoot)
 
-    crystalBody = clone.getObjectByName('CrystalBody') ?? null
-    const coreObj = clone.getObjectByName('CrystalCore') ?? null
-    ringInner = clone.getObjectByName('RingInner') ?? null
-    ringOuter = clone.getObjectByName('RingOuter') ?? null
-
+    const crystalBody = clonedRoot.getObjectByName('CrystalBody')
     if (crystalBody && crystalBody instanceof THREE.Mesh && crystalBody.material instanceof THREE.MeshStandardMaterial) {
-      crystalMat = crystalBody.material.clone()
-      crystalBody.material = crystalMat
+      const old = crystalBody.material
+      crystalBody.material = new THREE.MeshPhysicalMaterial({
+        map: old.map,
+        color: new THREE.Color('#FFFFFF'),
+        roughness: 0.12,
+        metalness: 0.1,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+        emissive: new THREE.Color('#15803D'),
+        emissiveIntensity: 0.08,
+        flatShading: true,
+      })
     }
-    if (coreObj && coreObj instanceof THREE.Mesh && coreObj.material instanceof THREE.MeshStandardMaterial) {
-      coreMat = coreObj.material.clone()
-      coreObj.material = coreMat
-    }
+
+    ringInner = clonedRoot.getObjectByName('RingInner') ?? null
+    ringOuter = clonedRoot.getObjectByName('RingOuter') ?? null
+    plus1 = clonedRoot.getObjectByName('PlusToken_1') ?? null
+    plus2 = clonedRoot.getObjectByName('PlusToken_2') ?? null
+    cardLeft = clonedRoot.getObjectByName('Card_Left') ?? null
+    cardRight = clonedRoot.getObjectByName('Card_Right') ?? null
 
     isReady.value = true
   } catch {
@@ -149,14 +191,12 @@ onMounted(async () => {
 
   resizeObserver = new ResizeObserver(() => {
     if (!renderer || !camera || !el) return
-    const w = Math.max(120, el.clientWidth)
-    const h = Math.max(120, el.clientHeight)
+    const w = Math.max(140, el.clientWidth)
+    const h = Math.max(140, el.clientHeight)
     renderer.setSize(w, h)
     syncCamera(w, h)
   })
   resizeObserver.observe(el)
-
-  window.addEventListener('pointermove', onPointerMove, { passive: true })
 
   const clock = new THREE.Clock()
   function animate() {
@@ -164,31 +204,32 @@ onMounted(async () => {
     rafId = window.requestAnimationFrame(animate)
     const t = clock.getElapsedTime()
 
-    smoothX += (pointerX - smoothX) * 0.06
-    smoothY += (pointerY - smoothY) * 0.06
-    spinBoost *= 0.92
-
-    root.rotation.y += 0.008 + spinBoost
-    root.rotation.x = smoothY * 0.14 + Math.sin(t * 0.7) * 0.05
-    root.position.y = Math.sin(t * 1.4) * 0.09
-    const scalePulse = 1 + spinBoost * 0.45
-    root.scale.setScalar(scalePulse)
-
-    if (ringInner) ringInner.rotation.z = t * 0.55
-    if (ringOuter) ringOuter.rotation.z = -t * 0.38
-
-    if (crystalMat) {
-      crystalMat.color.lerp(targetColor, 0.08)
-      crystalMat.emissive.lerp(targetColor, 0.08)
-      crystalMat.emissiveIntensity = 0.55 + Math.sin(t * 2.1) * 0.1 + spinBoost * 2.2
+    if (!prefersReduced) {
+      spinBoost *= 0.92
+      if (!isDragging.value) {
+        rotY += velY + 0.0055 + spinBoost
+        velY *= 0.94
+        velX *= 0.92
+        rotX += (0.06 - rotX) * 0.04
+      }
+      root.position.y = Math.sin(t * 1.35) * 0.08
+      root.scale.setScalar(1 + spinBoost * 0.25)
+      if (ringInner) ringInner.rotation.z = t * 0.55
+      if (ringOuter) ringOuter.rotation.z = -t * 0.36
+      if (plus1) {
+        plus1.position.y = 0.92 + Math.sin(t * 1.9) * 0.12
+        plus1.rotation.y = t * 0.85
+      }
+      if (plus2) {
+        plus2.position.y = -0.78 + Math.cos(t * 1.8) * 0.1
+        plus2.rotation.y = -t * 0.75
+      }
+      if (cardLeft) cardLeft.position.y = -0.1 + Math.sin(t * 1.2 + 0.7) * 0.09
+      if (cardRight) cardRight.position.y = 0.08 + Math.cos(t * 1.15) * 0.09
     }
-    if (coreMat) {
-      coreMat.emissive.lerp(targetColor, 0.1)
-      coreMat.emissiveIntensity = 2.0 + spinBoost * 3.5
-    }
-    if (moodLight) {
-      moodLight.color.lerp(targetColor, 0.08)
-    }
+
+    root.rotation.y = rotY
+    root.rotation.x = rotX
 
     if (renderer && scene && camera) renderer.render(scene, camera)
   }
@@ -198,8 +239,15 @@ onMounted(async () => {
 onUnmounted(() => {
   disposed = true
   window.cancelAnimationFrame(rafId)
-  window.removeEventListener('pointermove', onPointerMove)
   resizeObserver?.disconnect()
+  shadowTex?.dispose()
+  clonedRoot?.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      if (obj.material instanceof THREE.MeshPhysicalMaterial) {
+        obj.material.dispose()
+      }
+    }
+  })
   envRT?.dispose()
   pmrem?.dispose()
   if (renderer) {
@@ -210,7 +258,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="relative h-[220px] w-full sm:h-[260px]">
+  <div
+    ref="containerRef"
+    class="relative h-[260px] w-full touch-none select-none sm:h-[310px]"
+    :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'"
+    @pointerdown="onPointerDown"
+    @pointermove="onPointerMove"
+    @pointerup="onPointerUp"
+    @pointercancel="onPointerUp"
+  >
     <div
       ref="canvasHostRef"
       class="h-full w-full transition-opacity duration-300"
@@ -218,7 +274,7 @@ onUnmounted(() => {
     ></div>
     <img
       :src="posterUrl"
-      alt="3D кристалл настроения"
+      alt="3D кристалл Симпатия"
       fetchpriority="high"
       decoding="async"
       class="pointer-events-none absolute inset-0 m-auto max-h-[86%] w-auto object-contain transition-opacity duration-300"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import QRCode from 'qrcode'
 import { ArrowRight, X } from 'lucide-vue-next'
 import PlumbobDiamond from '@/components/shared/PlumbobDiamond.vue'
@@ -11,14 +11,19 @@ const appUrl = `${import.meta.env.BASE_URL}app/`
 const qrDataUrl = ref('')
 const activeDoc = ref<LegalDocContent | null>(null)
 
+function onKeyDown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && activeDoc.value) activeDoc.value = null
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', onKeyDown)
   try {
     qrDataUrl.value = await QRCode.toDataURL(BRAND.botUrl, {
       width: 288,
       margin: 2,
       color: {
-        dark: '#0F141A',
-        light: '#F3F6FA',
+        dark: '#0F1F17',
+        light: '#FFFFFF',
       },
       errorCorrectionLevel: 'M',
     })
@@ -27,47 +32,51 @@ onMounted(async () => {
   }
 })
 
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeyDown)
+})
+
 function openDoc(key: 'rules' | 'privacy') {
   activeDoc.value = LEGAL_DOCS[key]
 }
 </script>
 
 <template>
-  <footer class="border-t border-white/[0.06] bg-sims-surface pb-12 pt-16 sm:pt-20">
+  <footer class="border-t border-sims-line bg-sims-mint pb-12 pt-16 sm:pt-20">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col items-center justify-between gap-8 rounded-[28px] border border-white/[0.09] bg-sims-bg p-7 sm:flex-row sm:p-10 lg:p-12">
+      <div class="flex flex-col items-center justify-between gap-8 rounded-[28px] border border-sims-line bg-sims-white p-7 shadow-sims sm:flex-row sm:p-10 lg:p-12">
         <div class="min-w-0 max-w-lg flex-1 text-center sm:text-left">
-          <div class="inline-flex items-center gap-2 font-mono text-xs font-semibold text-sims-emerald">
+          <div class="inline-flex items-center gap-2 text-sm font-bold text-sims-green-ink">
             <PlumbobDiamond :stage="1" size="sm" />
-            <span>Готово к запуску</span>
+            <span>{{ APP_NAME }}</span>
           </div>
-          <h2 class="mt-3 text-3xl font-extrabold leading-tight text-sims-ink sm:text-[38px]">
-            Положите телефон на стол — вечер начнётся сам
+          <h2 class="mt-3 text-3xl font-bold leading-tight text-sims-ink sm:text-[36px]">
+            Положите телефон на стол и начните игру
           </h2>
           <p class="mt-3 text-sm text-sims-muted sm:text-base">
-            Открывается в Telegram за один тап или прямо в браузере без установки.
+            Запуск в Telegram за один тап или сразу в браузере.
           </p>
           <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
               :href="BRAND.botUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-sims-primary inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-7 text-sm"
+              class="btn-sims-primary inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-7 text-sm"
             >
-              <span>Запустить игру</span>
+              <span>Открыть в Telegram</span>
               <ArrowRight class="h-4 w-4" />
             </a>
             <a
               :href="appUrl"
-              class="btn-sims-secondary inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-sm"
+              class="btn-sims-secondary inline-flex min-h-[50px] items-center justify-center rounded-full px-6 text-sm"
             >
-              Браузерное демо
+              Открыть в браузере
             </a>
           </div>
         </div>
 
         <div v-if="qrDataUrl" class="flex shrink-0 flex-col items-center gap-2">
-          <div class="flex aspect-square shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-[#F3F6FA] p-2.5">
+          <div class="flex aspect-square shrink-0 items-center justify-center rounded-2xl border border-sims-line bg-sims-white p-2.5">
             <img
               :src="qrDataUrl"
               :alt="`QR-код бота @${BRAND.botUsername}`"
@@ -76,26 +85,26 @@ function openDoc(key: 'rules' | 'privacy') {
               class="block h-[144px] w-[144px] max-w-none shrink-0 aspect-square rounded-lg object-contain"
             />
           </div>
-          <span class="font-mono text-[11px] font-medium text-sims-muted">
+          <span class="font-mono text-xs text-sims-muted">
             @{{ BRAND.botUsername }}
           </span>
         </div>
       </div>
 
-      <div class="mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-sims-muted sm:flex-row sm:items-center">
+      <div class="mt-8 flex flex-col items-start justify-between gap-4 border-t border-sims-line pt-6 text-xs text-sims-muted sm:flex-row sm:items-center">
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <span class="font-extrabold text-sims-ink">
-            {{ APP_NAME }} · {{ BRAND.age }}
+          <span class="font-bold text-sims-ink">
+            {{ APP_NAME }}
           </span>
-          <button type="button" class="hover:text-sims-emerald" @click="openDoc('rules')">
+          <button type="button" class="cursor-pointer hover:text-sims-green" @click="openDoc('rules')">
             Правила и границы
           </button>
-          <button type="button" class="hover:text-sims-emerald" @click="openDoc('privacy')">
+          <button type="button" class="cursor-pointer hover:text-sims-green" @click="openDoc('privacy')">
             Конфиденциальность
           </button>
         </div>
-        <span class="font-mono text-[11px] text-sims-dim">
-          Демо: /app/ · Telegram: @{{ BRAND.botUsername }}
+        <span class="font-mono text-xs text-sims-dim">
+          @{{ BRAND.botUsername }}
         </span>
       </div>
     </div>
@@ -103,17 +112,17 @@ function openDoc(key: 'rules' | 'privacy') {
     <Teleport to="body">
       <div
         v-if="activeDoc"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-sims-ink/40 p-4 backdrop-blur-sm"
         role="dialog"
         aria-modal="true"
         @click.self="activeDoc = null"
       >
-        <div class="w-full max-w-md rounded-2xl border border-white/[0.12] bg-sims-surface p-6 shadow-sims">
+        <div class="w-full max-w-md rounded-2xl border border-sims-line bg-sims-white p-6 shadow-sims">
           <div class="flex items-start justify-between gap-4">
-            <h3 class="text-lg font-extrabold text-sims-ink">{{ activeDoc.title }}</h3>
+            <h3 class="text-lg font-bold text-sims-ink">{{ activeDoc.title }}</h3>
             <button
               type="button"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-sims-muted hover:text-sims-ink"
+              class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-sims-line text-sims-muted hover:text-sims-ink"
               aria-label="Закрыть"
               @click="activeDoc = null"
             >
@@ -122,7 +131,7 @@ function openDoc(key: 'rules' | 'privacy') {
           </div>
           <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-sims-muted">
             <li v-for="(line, i) in activeDoc.paragraphs" :key="i" class="flex items-start gap-2">
-              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sims-emerald"></span>
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sims-green"></span>
               <span>{{ line }}</span>
             </li>
           </ul>

@@ -22,7 +22,7 @@ function setAnswerRef(el: Element | ComponentPublicInstance | null, idx: number)
 }
 
 function recalcLockedHeight() {
-  const headersSum = headerRefs.value.reduce((acc, el) => acc + (el?.offsetHeight ?? 62) + 2, 0)
+  const headersSum = headerRefs.value.reduce((acc, el) => acc + (el?.offsetHeight ?? 60) + 2, 0)
   const gaps = Math.max(0, FAQ_ITEMS.length - 1) * 12
   const maxAnswer = answerRefs.value.reduce((max, el) => Math.max(max, el?.scrollHeight ?? 0), 0)
   lockedHeight.value = headersSum + gaps + maxAnswer + 4
@@ -51,26 +51,21 @@ onMounted(async () => {
   document.fonts?.ready.then(() => recalcLockedHeight())
 })
 
-onUnmounted(() => {
-  resizeObserver?.disconnect()
-})
+onUnmounted(() => resizeObserver?.disconnect())
 </script>
 
 <template>
-  <section id="faq" class="bg-sims-bg py-16 sm:py-24">
+  <section id="faq" class="bg-sims-white py-16 sm:py-24">
     <div ref="measureWrapRef" class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <div class="text-center">
-        <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-sims-cyan">
-          Вопросы
-        </p>
-        <h2 class="mt-2 text-3xl font-extrabold leading-tight text-sims-ink sm:text-[38px]">
-          Коротко о главном
+        <h2 class="text-3xl font-bold leading-tight text-sims-ink sm:text-[38px]">
+          Частые вопросы
         </h2>
       </div>
 
       <div
         class="mt-10 flex flex-col justify-start gap-3"
-        :style="lockedHeight ? { height: `${lockedHeight}px` } : { minHeight: '460px' }"
+        :style="lockedHeight ? { minHeight: `${lockedHeight}px` } : { minHeight: '440px' }"
       >
         <div
           v-for="(item, idx) in FAQ_ITEMS"
@@ -78,20 +73,20 @@ onUnmounted(() => {
           class="overflow-hidden rounded-2xl border transition-colors"
           :class="
             openId === item.id
-              ? 'border-sims-emerald/40 bg-sims-elevated'
-              : 'border-white/[0.08] bg-sims-surface hover:border-white/20'
+              ? 'border-sims-green/45 bg-sims-mint'
+              : 'border-sims-line bg-sims-white hover:border-sims-line-strong'
           "
         >
           <button
             :ref="(el) => setHeaderRef(el, idx)"
             type="button"
-            class="flex min-h-[60px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-sims-ink sm:text-[15px]"
+            class="flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-sims-ink sm:text-[15px]"
             :aria-expanded="openId === item.id"
             @click="toggle(item.id)"
           >
             <span>{{ item.question }}</span>
             <ChevronDown
-              class="h-4 w-4 shrink-0 text-sims-emerald transition-transform duration-200"
+              class="h-4 w-4 shrink-0 text-sims-green transition-transform duration-200"
               :class="{ 'rotate-180': openId === item.id }"
             />
           </button>

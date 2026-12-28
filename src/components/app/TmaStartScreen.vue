@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ArrowRight, Lock, Sparkles, Zap } from 'lucide-vue-next'
+import { ArrowRight, Lock } from 'lucide-vue-next'
 import SimsMetersHud from '@/components/shared/SimsMetersHud.vue'
-import { BRAND } from '@/config/brand'
 import { STAGES } from '@/data/stages'
 import type { StageId } from '@/types/game'
 
@@ -9,15 +8,13 @@ const props = defineProps<{
   selectedStage: StageId
   demoUnlockedAll: boolean
   userName?: string | null
-  contact: number
-  chemistry: number
+  sympathy: number
 }>()
 
 const base = import.meta.env.BASE_URL
 
 const emit = defineEmits<{
   start: [stageId: StageId]
-  startGuess: []
   unlockDemo: []
   selectStage: [stageId: StageId]
 }>()
@@ -28,16 +25,15 @@ function isUnlocked(id: StageId): boolean {
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col justify-between gap-5 bg-sims-bg px-4 pb-6 pt-5">
+  <section class="flex flex-1 flex-col justify-between gap-6 bg-sims-mint px-4 pb-6 pt-5">
     <div>
-      <!-- Duo Stream Companions Header -->
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h1 class="text-2xl font-extrabold leading-tight text-sims-ink">
-            Привет{{ userName ? `, ${userName}` : '' }}
+          <h1 class="text-2xl font-bold leading-tight text-sims-ink">
+            {{ userName ? `Свидание, ${userName}` : 'Выберите стадию' }}
           </h1>
-          <p class="mt-0.5 text-xs text-sims-muted">
-            Один телефон на двоих · {{ BRAND.age }}
+          <p class="mt-0.5 text-sm text-sims-muted">
+            Один телефон на двоих
           </p>
         </div>
 
@@ -45,84 +41,32 @@ function isUnlocked(id: StageId): boolean {
           <img
             :src="`${base}characters/he.webp`"
             alt="Макс"
-            class="h-11 w-11 rounded-full object-cover object-top ring-2 ring-sims-cyan"
+            class="h-12 w-12 rounded-full border-2 border-sims-white bg-sims-soft object-cover object-top"
           />
           <img
             :src="`${base}characters/she.webp`"
             alt="Лия"
-            class="h-11 w-11 rounded-full object-cover object-top ring-2 ring-sims-amber"
+            class="h-12 w-12 rounded-full border-2 border-sims-white bg-sims-soft object-cover object-top"
           />
         </div>
       </div>
 
-      <!-- Current Relationship Meters -->
       <div class="mt-4">
-        <SimsMetersHud
-          :contact="contact"
-          :chemistry="chemistry"
-          :stage="selectedStage"
-        />
+        <SimsMetersHud :sympathy="sympathy" :stage="selectedStage" />
       </div>
 
-      <!-- Mode Cards -->
-      <div class="mt-4 grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          class="flex flex-col items-start rounded-2xl border border-sims-emerald/45 bg-sims-surface p-3.5 text-left transition-colors hover:bg-sims-elevated"
-          @click="emit('start', selectedStage)"
-        >
-          <span class="rounded-md bg-sims-emerald/15 px-2 py-0.5 font-mono text-[10px] font-bold text-sims-emerald">
-            Основной
-          </span>
-          <span class="mt-2 text-sm font-extrabold text-sims-ink">
-            По мудлетам
-          </span>
-          <span class="mt-0.5 text-[11px] text-sims-muted">
-            01 → 05 по порядку
-          </span>
-        </button>
-
-        <button
-          type="button"
-          class="flex flex-col items-start rounded-2xl border border-sims-cyan/35 bg-sims-surface p-3.5 text-left transition-colors hover:bg-sims-elevated"
-          @click="emit('startGuess')"
-        >
-          <span class="inline-flex items-center gap-1 rounded-md bg-sims-cyan/15 px-2 py-0.5 font-mono text-[10px] font-bold text-sims-cyan">
-            <Zap class="h-3 w-3" />
-            Разминка
-          </span>
-          <span class="mt-2 text-sm font-extrabold text-sims-ink">
-            Угадай выбор
-          </span>
-          <span class="mt-0.5 text-[11px] text-sims-muted">
-            Быстрые пары сразу
-          </span>
-        </button>
-      </div>
-
-      <button
-        v-if="!demoUnlockedAll"
-        type="button"
-        class="mt-3 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full border border-sims-cyan/35 bg-sims-cyan/10 text-xs font-bold text-sims-cyan transition-colors hover:bg-sims-cyan/20"
-        @click="emit('unlockDemo')"
-      >
-        <Sparkles class="h-3.5 w-3.5" />
-        <span>Открыть все 5 мудлетов для теста</span>
-      </button>
-
-      <!-- 5 Moodlets List -->
-      <div class="mt-4 space-y-2">
+      <div class="mt-4 space-y-2.5">
         <button
           v-for="stage in STAGES"
           :key="stage.id"
           type="button"
-          class="flex w-full items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all"
+          class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors"
           :class="
             selectedStage === stage.id && isUnlocked(stage.id)
-              ? 'border-sims-emerald/60 bg-sims-elevated'
+              ? 'border-sims-green bg-sims-white shadow-sims'
               : isUnlocked(stage.id)
-                ? 'border-white/[0.08] bg-sims-surface hover:border-white/20'
-                : 'border-white/[0.05] bg-sims-surface/50 opacity-65'
+                ? 'border-sims-line bg-sims-white hover:border-sims-green/50'
+                : 'border-sims-line/70 bg-sims-white/70 opacity-75'
           "
           @click="isUnlocked(stage.id) ? emit('selectStage', stage.id) : emit('unlockDemo')"
         >
@@ -130,26 +74,35 @@ function isUnlocked(id: StageId): boolean {
             <img
               :src="`${base}renders/mood-${stage.id}.webp`"
               :alt="stage.title"
-              class="h-10 w-10 shrink-0 rounded-xl bg-sims-bg object-contain p-1"
+              class="h-10 w-10 shrink-0 rounded-xl bg-sims-mint object-contain p-1"
             />
             <div class="min-w-0">
               <p class="truncate text-sm font-bold text-sims-ink">
-                <span class="mr-1.5 font-mono text-xs" :style="{ color: stage.accent }">{{ stage.code }}</span>
+                <span class="mr-1.5 font-mono text-xs text-sims-green-ink">{{ stage.code }}</span>
                 {{ stage.title }}
               </p>
-              <p class="truncate text-[11px] text-sims-muted">{{ stage.moodletLabel }}</p>
+              <p class="truncate text-xs text-sims-muted">{{ stage.moodLabel }}</p>
             </div>
           </div>
 
-          <Lock v-if="!isUnlocked(stage.id)" class="h-3.5 w-3.5 shrink-0 text-sims-dim" />
+          <Lock v-if="!isUnlocked(stage.id)" class="h-4 w-4 shrink-0 text-sims-dim" />
           <span
             v-else-if="stage.isFree"
-            class="rounded-full bg-sims-emerald/15 px-2 py-0.5 font-mono text-[10px] font-bold text-sims-emerald"
+            class="rounded-full bg-sims-soft px-2.5 py-0.5 text-xs font-semibold text-sims-green-ink"
           >
-            0 ₽
+            Бесплатно
           </span>
         </button>
       </div>
+
+      <button
+        v-if="!demoUnlockedAll"
+        type="button"
+        class="mt-3 flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full border border-sims-line bg-sims-white text-xs font-semibold text-sims-green-ink transition-colors hover:bg-sims-soft"
+        @click="emit('unlockDemo')"
+      >
+        Открыть все стадии для теста
+      </button>
     </div>
 
     <button
@@ -157,7 +110,7 @@ function isUnlocked(id: StageId): boolean {
       class="btn-sims-primary flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full text-sm"
       @click="emit('start', selectedStage)"
     >
-      <span>Начать вечер</span>
+      <span>Начать игру</span>
       <ArrowRight class="h-4 w-4" />
     </button>
   </section>

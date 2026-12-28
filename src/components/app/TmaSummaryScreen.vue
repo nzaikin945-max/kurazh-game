@@ -4,8 +4,7 @@ import SimsMetersHud from '@/components/shared/SimsMetersHud.vue'
 import type { StageId } from '@/types/game'
 
 defineProps<{
-  contact: number
-  chemistry: number
+  sympathy: number
   completedCount: number
   stage: StageId
 }>()
@@ -20,34 +19,34 @@ const base = import.meta.env.BASE_URL
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col justify-between gap-6 bg-sims-bg px-5 pb-8 pt-10 text-center">
+  <section class="flex flex-1 flex-col justify-between gap-6 bg-sims-mint px-5 pb-8 pt-10 text-center">
     <div>
       <div class="flex items-center justify-center gap-4">
         <img
-          :src="`${base}characters/he-tease.webp`"
+          :src="`${base}characters/he.webp`"
           alt="Макс"
-          class="h-20 w-20 rounded-2xl object-cover object-top ring-2 ring-sims-cyan/60"
+          class="h-20 w-20 rounded-2xl border border-sims-line bg-sims-white object-cover object-top"
         />
         <PlumbobDiamond :stage="stage" size="lg" bob />
         <img
-          :src="`${base}characters/she-tease.webp`"
+          :src="`${base}characters/she.webp`"
           alt="Лия"
-          class="h-20 w-20 rounded-2xl object-cover object-top ring-2 ring-sims-amber/60"
+          class="h-20 w-20 rounded-2xl border border-sims-line bg-sims-white object-cover object-top"
         />
       </div>
 
-      <p class="mt-5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-sims-emerald">
-        Вечер пройден · {{ completedCount }} действий
+      <p class="mt-5 font-mono text-xs font-semibold text-sims-green-ink">
+        Пройдено действий: {{ completedCount }}
       </p>
-      <h1 class="mt-2 text-3xl font-extrabold text-sims-ink">
+      <h1 class="mt-2 text-3xl font-bold text-sims-ink">
         Дальше — без экрана
       </h1>
       <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-sims-muted">
-        Макс и Лия своё дело сделали. Можно отложить телефон — или зайти на второй круг.
+        Можно отложить телефон или вернуться к любой стадии.
       </p>
 
       <div class="mt-6 text-left">
-        <SimsMetersHud :contact="contact" :chemistry="chemistry" :stage="stage" />
+        <SimsMetersHud :sympathy="sympathy" :stage="stage" />
       </div>
     </div>
 
@@ -57,7 +56,7 @@ const base = import.meta.env.BASE_URL
         class="btn-sims-primary flex min-h-[50px] w-full items-center justify-center rounded-full text-sm"
         @click="emit('chooseStage')"
       >
-        Выбрать мудлет
+        Выбрать стадию
       </button>
       <button
         type="button"
@@ -68,7 +67,7 @@ const base = import.meta.env.BASE_URL
       </button>
       <button
         type="button"
-        class="flex min-h-[42px] w-full items-center justify-center rounded-full text-xs font-bold text-sims-cyan transition-colors hover:bg-sims-cyan/10"
+        class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full text-xs font-semibold text-sims-green-ink hover:bg-sims-soft"
         @click="emit('share')"
       >
         Поделиться в Telegram

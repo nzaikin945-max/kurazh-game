@@ -23,9 +23,7 @@ import {
 } from 'lucide-vue-next'
 import type { ChoiceIconKey } from '@/types/game'
 
-const props = defineProps<{
-  name: ChoiceIconKey
-}>()
+const props = defineProps<{ name: ChoiceIconKey }>()
 
 const ICON_MAP = {
   champagne: Wine,
@@ -52,35 +50,9 @@ const ICON_MAP = {
   gift: Gift,
 } as const
 
-const COLOR_MAP: Record<ChoiceIconKey, string> = {
-  champagne: 'text-sims-gold',
-  coffee: 'text-sims-amber',
-  sea: 'text-sims-cyan',
-  mountains: 'text-sims-emerald',
-  heels: 'text-sims-amber',
-  sneakers: 'text-sims-cyan',
-  honey: 'text-sims-gold',
-  chili: 'text-sims-amber',
-  panther: 'text-sims-cyan',
-  bunny: 'text-sims-emerald',
-  sunrise: 'text-sims-gold',
-  sunset: 'text-sims-amber',
-  bar: 'text-sims-cyan',
-  rooftop: 'text-sims-emerald',
-  spark: 'text-sims-cyan',
-  moon: 'text-sims-cyan',
-  walk: 'text-sims-emerald',
-  taxi: 'text-sims-gold',
-  whisper: 'text-sims-amber',
-  laugh: 'text-sims-emerald',
-  dance: 'text-sims-cyan',
-  gift: 'text-sims-amber',
-}
-
 const iconComp = computed(() => ICON_MAP[props.name] ?? Clock)
-const iconColor = computed(() => COLOR_MAP[props.name] ?? 'text-sims-cyan')
 </script>
 
 <template>
-  <component :is="iconComp" :class="iconColor" :stroke-width="1.9" />
+  <component :is="iconComp" class="text-sims-green" :stroke-width="1.8" />
 </template>

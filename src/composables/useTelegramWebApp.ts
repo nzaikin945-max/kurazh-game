@@ -19,7 +19,6 @@ interface TelegramInitDataUnsafe {
   user?: {
     id?: number
     first_name?: string
-    last_name?: string
     username?: string
   }
   start_param?: string
@@ -62,8 +61,7 @@ export function useTelegramWebApp() {
     const wa = getWebApp()
     if (!wa) return
 
-    const insideTg = Boolean(wa.initData && wa.initData.length > 0)
-    isTelegram.value = insideTg
+    isTelegram.value = Boolean(wa.initData && wa.initData.length > 0)
     userName.value = wa.initDataUnsafe?.user?.first_name ?? null
     startParam.value = wa.initDataUnsafe?.start_param ?? null
 
@@ -71,9 +69,9 @@ export function useTelegramWebApp() {
       wa.ready()
       wa.expand()
       wa.disableVerticalSwipes?.()
-      wa.setHeaderColor?.('#0F141A')
-      wa.setBackgroundColor?.('#0F141A')
-      wa.setBottomBarColor?.('#0F141A')
+      wa.setHeaderColor?.('#FFFFFF')
+      wa.setBackgroundColor?.('#F3FAF5')
+      wa.setBottomBarColor?.('#FFFFFF')
     } catch {
       // Browser fallback
     }
@@ -91,7 +89,7 @@ export function useTelegramWebApp() {
     }
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       try {
-        navigator.vibrate(style === 'heavy' ? 22 : style === 'medium' ? 14 : 8)
+        navigator.vibrate(style === 'heavy' ? 20 : style === 'medium' ? 12 : 8)
       } catch {
         // Blocked
       }
@@ -108,7 +106,7 @@ export function useTelegramWebApp() {
         // Fallback below
       }
     }
-    hapticImpact(type === 'error' ? 'heavy' : 'medium')
+    hapticImpact('medium')
   }
 
   function hapticSelect() {
@@ -125,7 +123,7 @@ export function useTelegramWebApp() {
   }
 
   function shareBot() {
-    const text = `Запускай «${APP_NAME}» — 18+ игру для свиданий в стиле The Sims`
+    const text = `Попробуем игру «${APP_NAME}» для свидания`
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(BRAND.botUrl)}&text=${encodeURIComponent(text)}`
     const wa = getWebApp()
     if (wa?.openTelegramLink && isTelegram.value) {
@@ -163,9 +161,7 @@ export function useTelegramWebApp() {
   }
 
   onMounted(init)
-  onUnmounted(() => {
-    setBackButton(false)
-  })
+  onUnmounted(() => setBackButton(false))
 
   return {
     isTelegram,

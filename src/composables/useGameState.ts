@@ -1,31 +1,20 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { ALL_CARDS, getCardById, getCardsByStage } from '@/data/cards'
 import { getStageMeta } from '@/data/stages'
-import type {
-  ActiveSide,
-  CategoryFilter,
-  FloatFx,
-  PersistedGameState,
-  StageId,
-  TmaScreen,
-} from '@/types/game'
+import type { FloatFx, PersistedGameState, StageId, TmaScreen } from '@/types/game'
 
-const STORAGE_KEY = 'blizhe_sims_state_v1'
+const STORAGE_KEY = 'simpatiya_state_v1'
 let fxSeq = 1
 
 function createDefaultState(): PersistedGameState {
   return {
     screen: 'start',
-    activeSide: 'he',
     currentStage: 1,
-    activeCategory: 'all',
     currentCardId: ALL_CARDS[0].id,
-    contact: 18,
-    chemistry: 12,
+    sympathy: 14,
     demoUnlockedAll: false,
     completedCardIds: [],
     skippedCardIds: [],
-    completedWhimIds: [],
   }
 }
 
@@ -42,16 +31,12 @@ function loadState(): PersistedGameState {
         : 1
     return {
       screen: parsed.screen === 'game' || parsed.screen === 'summary' ? parsed.screen : 'start',
-      activeSide: parsed.activeSide === 'she' ? 'she' : 'he',
       currentStage: stage,
-      activeCategory: parsed.activeCategory ?? 'all',
       currentCardId: typeof parsed.currentCardId === 'string' ? parsed.currentCardId : base.currentCardId,
-      contact: typeof parsed.contact === 'number' ? Math.min(100, Math.max(0, parsed.contact)) : base.contact,
-      chemistry: typeof parsed.chemistry === 'number' ? Math.min(100, Math.max(0, parsed.chemistry)) : base.chemistry,
+      sympathy: typeof parsed.sympathy === 'number' ? Math.min(100, Math.max(0, parsed.sympathy)) : base.sympathy,
       demoUnlockedAll: Boolean(parsed.demoUnlockedAll),
       completedCardIds: Array.isArray(parsed.completedCardIds) ? parsed.completedCardIds : [],
       skippedCardIds: Array.isArray(parsed.skippedCardIds) ? parsed.skippedCardIds : [],
-      completedWhimIds: Array.isArray(parsed.completedWhimIds) ? parsed.completedWhimIds : [],
     }
   } catch {
     return createDefaultState()
@@ -61,8 +46,6 @@ function loadState(): PersistedGameState {
 export function useGameState() {
   const state = reactive<PersistedGameState>(loadState())
   const floatFx = ref<FloatFx[]>([])
-  const moodletToast = ref<string | null>(null)
-  let toastTimer: number | null = null
 
   watch(
     () => ({ ...state }),
@@ -71,13 +54,13 @@ export function useGameState() {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot))
       } catch {
-        // Ignore quota errors
+        // Ignore storage errors
       }
     },
     { deep: true },
   )
 
-  const stageCards = computed(() => getCardsByStage(state.currentStage, state.activeCategory))
+  const stageCards = computed(() => getCardsByStage(state.currentStage))
 
   const currentCard = computed(() => {
     const found = stageCards.value.find((card) => card.id === state.currentCardId)
@@ -92,30 +75,19 @@ export function useGameState() {
     return idx >= 0 ? idx : 0
   })
 
-  const cardCounterLabel = computed(
-    () => `${currentIndex.value + 1} / ${stageCards.value.length}`,
-  )
-
+  const cardCounterLabel = computed(() => `${currentIndex.value + 1} / ${stageCards.value.length}`)
   const canGoPrev = computed(() => currentIndex.value > 0 || state.currentStage > 1)
 
   function isStageUnlocked(id: StageId): boolean {
     return id === 1 || state.demoUnlockedAll
   }
 
-  function pushFx(label: string, tone: FloatFx['tone']) {
+  function pushFx(label: string) {
     const id = fxSeq++
-    floatFx.value = [...floatFx.value.slice(-4), { id, label, tone }]
+    floatFx.value = [...floatFx.value.slice(-3), { id, label }]
     window.setTimeout(() => {
       floatFx.value = floatFx.value.filter((item) => item.id !== id)
-    }, 1150)
-  }
-
-  function showMoodletToast(text: string) {
-    moodletToast.value = text
-    if (toastTimer) window.clearTimeout(toastTimer)
-    toastTimer = window.setTimeout(() => {
-      moodletToast.value = null
-    }, 2600)
+    }, 1050)
   }
 
   function setScreen(screen: TmaScreen) {
@@ -124,52 +96,31 @@ export function useGameState() {
 
   function unlockAllDemoStages() {
     state.demoUnlockedAll = true
-    pushFx('+⚡️ Все 5 мудлетов', 'cyan')
-  }
-
-  function setCategory(category: CategoryFilter) {
-    state.activeCategory = category
-    const list = getCardsByStage(state.currentStage, category)
-    if (list[0]) state.currentCardId = list[0].id
+    pushFx('Все стадии открыты')
   }
 
   function startGame(stage: StageId = state.currentStage, startCardId?: string) {
-    if (!isStageUnlocked(stage)) {
-      state.demoUnlockedAll = true
-    }
+    if (!isStageUnlocked(stage)) state.demoUnlockedAll = true
     state.currentStage = stage
-    state.activeCategory = 'all'
-    const list = getCardsByStage(stage, 'all')
+    const list = getCardsByStage(stage)
     state.currentCardId = startCardId && list.some((c) => c.id === startCardId) ? startCardId : list[0].id
     state.screen = 'game'
   }
 
   function selectStage(stage: StageId) {
-    if (!isStageUnlocked(stage)) {
-      state.demoUnlockedAll = true
-    }
+    if (!isStageUnlocked(stage)) state.demoUnlockedAll = true
     state.currentStage = stage
-    state.activeCategory = 'all'
-    state.currentCardId = getCardsByStage(stage, 'all')[0].id
+    state.currentCardId = getCardsByStage(stage)[0].id
     state.screen = 'game'
-    showMoodletToast(`Мудлет ${getStageMeta(stage).code} · ${getStageMeta(stage).title}`)
   }
 
-  function setSide(side: ActiveSide) {
-    state.activeSide = side
-  }
-
-  function advanceCard(markCompleted: boolean, extraChemistry = 0) {
+  function advanceCard(markCompleted: boolean) {
     const card = currentCard.value
     if (markCompleted) {
-      if (!state.completedCardIds.includes(card.id)) {
-        state.completedCardIds.push(card.id)
-      }
-      state.contact = Math.min(100, state.contact + card.contactGain)
-      const chemDelta = card.chemistryGain + extraChemistry
-      state.chemistry = Math.min(100, state.chemistry + chemDelta)
-      pushFx(`+${card.contactGain} Контакт`, 'emerald')
-      pushFx(`+${chemDelta} 🔥 Химия`, 'amber')
+      if (!state.completedCardIds.includes(card.id)) state.completedCardIds.push(card.id)
+      const gain = card.contactGain ?? 8
+      state.sympathy = Math.min(100, state.sympathy + gain)
+      pushFx(`++ ${gain}`)
     } else if (!state.skippedCardIds.includes(card.id)) {
       state.skippedCardIds.push(card.id)
     }
@@ -182,33 +133,22 @@ export function useGameState() {
 
     if (state.currentStage < 5) {
       const nextStage = (state.currentStage + 1) as StageId
-      if (!isStageUnlocked(nextStage)) {
-        state.demoUnlockedAll = true
-      }
+      if (!isStageUnlocked(nextStage)) state.demoUnlockedAll = true
       state.currentStage = nextStage
-      state.activeCategory = 'all'
-      state.currentCardId = getCardsByStage(nextStage, 'all')[0].id
-      pushFx(`+⚡️ Новый мудлет`, 'cyan')
-      showMoodletToast(`Мудлет ${getStageMeta(nextStage).code} · ${getStageMeta(nextStage).title}`)
+      state.currentCardId = getCardsByStage(nextStage)[0].id
+      pushFx(`Стадия ${getStageMeta(nextStage).code}`)
       return
     }
 
     state.screen = 'summary'
   }
 
-  function completeCard(extraChemistry = 0) {
-    advanceCard(true, extraChemistry)
+  function completeCard() {
+    advanceCard(true)
   }
 
   function skipCard() {
-    advanceCard(false, 0)
-  }
-
-  function completeWhim(whimId: string, chemistryBonus: number) {
-    if (state.completedWhimIds.includes(whimId)) return
-    state.completedWhimIds.push(whimId)
-    state.chemistry = Math.min(100, state.chemistry + chemistryBonus)
-    pushFx(`+${chemistryBonus} 🔥 Желание`, 'amber')
+    advanceCard(false)
   }
 
   function prevCard() {
@@ -220,7 +160,7 @@ export function useGameState() {
     if (state.currentStage > 1) {
       const prevStage = (state.currentStage - 1) as StageId
       state.currentStage = prevStage
-      const list = getCardsByStage(prevStage, state.activeCategory)
+      const list = getCardsByStage(prevStage)
       state.currentCardId = list[list.length - 1].id
     }
   }
@@ -230,14 +170,12 @@ export function useGameState() {
   }
 
   function resetGame() {
-    const fresh = createDefaultState()
-    Object.assign(state, fresh)
+    Object.assign(state, createDefaultState())
   }
 
   return {
     state,
     floatFx,
-    moodletToast,
     stageCards,
     currentCard,
     currentStageMeta,
@@ -246,13 +184,10 @@ export function useGameState() {
     isStageUnlocked,
     setScreen,
     unlockAllDemoStages,
-    setCategory,
     startGame,
     selectStage,
-    setSide,
     completeCard,
     skipCard,
-    completeWhim,
     prevCard,
     goStart,
     resetGame,

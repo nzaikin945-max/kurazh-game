@@ -11,10 +11,34 @@
       "secondTask": null,
       "timerSeconds": null,
       "guessPairs": [
-        { "id": "p1", "leftLabel": "Кофе утром", "leftIcon": "coffee", "rightLabel": "Шампанское вечером", "rightIcon": "champagne" },
-        { "id": "p2", "leftLabel": "Пешком до ночи", "leftIcon": "walk", "rightLabel": "Бар у окна", "rightIcon": "bar" },
-        { "id": "p3", "leftLabel": "Кеды", "leftIcon": "sneakers", "rightLabel": "Каблуки", "rightIcon": "heels" },
-        { "id": "p4", "leftLabel": "Закат на крыше", "leftIcon": "sunset", "rightLabel": "Рассвет вдвоём", "rightIcon": "sunrise" }
+        {
+          "id": "p1",
+          "leftLabel": "Кофе утром",
+          "leftIcon": "coffee",
+          "rightLabel": "Шампанское вечером",
+          "rightIcon": "champagne"
+        },
+        {
+          "id": "p2",
+          "leftLabel": "Пешком до ночи",
+          "leftIcon": "walk",
+          "rightLabel": "Бар у окна",
+          "rightIcon": "bar"
+        },
+        {
+          "id": "p3",
+          "leftLabel": "Кеды",
+          "leftIcon": "sneakers",
+          "rightLabel": "Каблуки",
+          "rightIcon": "heels"
+        },
+        {
+          "id": "p4",
+          "leftLabel": "Закат на крыше",
+          "leftIcon": "sunset",
+          "rightLabel": "Рассвет вдвоём",
+          "rightIcon": "sunrise"
+        }
       ],
       "companion": "he",
       "companionLine": "Не превращай это в экзамен — в промахах иногда больше искры, чем в угаданных ответах.",
@@ -95,7 +119,7 @@
       "role": "she",
       "format": "action",
       "title": "Смена угла обзора",
-      "prompt": "Если сидите напротив, пересядь ближе — сбоку или на угол стола. Если уже рядом, поменяйтесь местами на пять минут.",
+      "prompt": "Если сидите напротив, пересядь теплее — сбоку или на угол стола. Если уже рядом, поменяйтесь местами на пять минут.",
       "secondTask": null,
       "timerSeconds": null,
       "guessPairs": null,
@@ -133,10 +157,34 @@
       "secondTask": null,
       "timerSeconds": null,
       "guessPairs": [
-        { "id": "p1", "leftLabel": "Море и лень", "leftIcon": "sea", "rightLabel": "Горы и маршрут", "rightIcon": "mountains" },
-        { "id": "p2", "leftLabel": "Сладкое", "leftIcon": "honey", "rightLabel": "Поострее", "rightIcon": "chili" },
-        { "id": "p3", "leftLabel": "Смех вслух", "leftIcon": "laugh", "rightLabel": "Шёпот рядом", "rightIcon": "whisper" },
-        { "id": "p4", "leftLabel": "Спонтанный танец", "leftIcon": "dance", "rightLabel": "Долгая прогулка", "rightIcon": "walk" }
+        {
+          "id": "p1",
+          "leftLabel": "Море и лень",
+          "leftIcon": "sea",
+          "rightLabel": "Горы и маршрут",
+          "rightIcon": "mountains"
+        },
+        {
+          "id": "p2",
+          "leftLabel": "Сладкое",
+          "leftIcon": "honey",
+          "rightLabel": "Поострее",
+          "rightIcon": "chili"
+        },
+        {
+          "id": "p3",
+          "leftLabel": "Смех вслух",
+          "leftIcon": "laugh",
+          "rightLabel": "Шёпот рядом",
+          "rightIcon": "whisper"
+        },
+        {
+          "id": "p4",
+          "leftLabel": "Спонтанный танец",
+          "leftIcon": "dance",
+          "rightLabel": "Долгая прогулка",
+          "rightIcon": "walk"
+        }
       ],
       "companion": "she",
       "companionLine": "Сразу видно, кто любит поспорить за маршрут, а кто просто сбежит к морю без плана.",
@@ -201,7 +249,7 @@
       "role": "she",
       "format": "multistep",
       "title": "Шёпот через стол",
-      "prompt": "Наклонись ближе и скажи ему на ухо одну фразу, которую не решилась бы произнести вслух при всём зале. Только честно.",
+      "prompt": "Наклонись теплее и скажи ему на ухо одну фразу, которую не решилась бы произнести вслух при всём зале. Только честно.",
       "secondTask": [
         "Он не пересказывает фразу, а лишь отвечает коротко: «попала» или «ещё раз»."
       ],
@@ -255,10 +303,34 @@
       "secondTask": null,
       "timerSeconds": null,
       "guessPairs": [
-        { "id": "p1", "leftLabel": "Пантера", "leftIcon": "panther", "rightLabel": "Зайка", "rightIcon": "bunny" },
-        { "id": "p2", "leftLabel": "Крыша ночью", "leftIcon": "rooftop", "rightLabel": "Уютный бар", "rightIcon": "bar" },
-        { "id": "p3", "leftLabel": "Такси домой", "leftIcon": "taxi", "rightLabel": "Лишний круг пешком", "rightIcon": "walk" },
-        { "id": "p4", "leftLabel": "Внезапная искра", "leftIcon": "spark", "rightLabel": "Тихая луна", "rightIcon": "moon" }
+        {
+          "id": "p1",
+          "leftLabel": "Пантера",
+          "leftIcon": "panther",
+          "rightLabel": "Зайка",
+          "rightIcon": "bunny"
+        },
+        {
+          "id": "p2",
+          "leftLabel": "Крыша ночью",
+          "leftIcon": "rooftop",
+          "rightLabel": "Уютный бар",
+          "rightIcon": "bar"
+        },
+        {
+          "id": "p3",
+          "leftLabel": "Такси домой",
+          "leftIcon": "taxi",
+          "rightLabel": "Лишний круг пешком",
+          "rightIcon": "walk"
+        },
+        {
+          "id": "p4",
+          "leftLabel": "Внезапная искра",
+          "leftIcon": "spark",
+          "rightLabel": "Тихая луна",
+          "rightIcon": "moon"
+        }
       ],
       "companion": "he",
       "companionLine": "Смотри не только на ответы, но и на то, насколько быстро она спорит с твоей догадкой.",
@@ -295,7 +367,7 @@
       "timerSeconds": null,
       "guessPairs": null,
       "companion": "he",
-      "companionLine": "Лучшая проверка комфорта — без лишних слов и резких движений, просто побудьте чуть ближе.",
+      "companionLine": "Лучшая проверка комфорта — без лишних слов и резких движений, просто побудьте чуть теплее.",
       "contactGain": 12,
       "chemistryGain": 12
     },
@@ -376,9 +448,27 @@
       "secondTask": null,
       "timerSeconds": null,
       "guessPairs": [
-        { "id": "p1", "leftLabel": "Огни до утра", "leftIcon": "spark", "rightLabel": "Тишина вдвоём", "rightIcon": "moon" },
-        { "id": "p2", "leftLabel": "Сюрприз без повода", "leftIcon": "gift", "rightLabel": "Шёпот на ухо", "rightIcon": "whisper" },
-        { "id": "p3", "leftLabel": "Шампанское ещё раз", "leftIcon": "champagne", "rightLabel": "Сразу на крышу", "rightIcon": "rooftop" }
+        {
+          "id": "p1",
+          "leftLabel": "Огни до утра",
+          "leftIcon": "spark",
+          "rightLabel": "Тишина вдвоём",
+          "rightIcon": "moon"
+        },
+        {
+          "id": "p2",
+          "leftLabel": "Сюрприз без повода",
+          "leftIcon": "gift",
+          "rightLabel": "Шёпот на ухо",
+          "rightIcon": "whisper"
+        },
+        {
+          "id": "p3",
+          "leftLabel": "Шампанское ещё раз",
+          "leftIcon": "champagne",
+          "rightLabel": "Сразу на крышу",
+          "rightIcon": "rooftop"
+        }
       ],
       "companion": "she",
       "companionLine": "Сейчас уже не про погоду и фильмы — внимательно слушай паузу перед тем, как он ответит.",
@@ -426,7 +516,7 @@
       "role": "she",
       "format": "action",
       "title": "Поправить мелочь",
-      "prompt": "Если он согласен, подойди чуть ближе и аккуратно поправь одну деталь: воротник, часы на запястье или выбившуюся прядь. Не отскакивай сразу.",
+      "prompt": "Если он согласен, подойди чуть теплее и аккуратно поправь одну деталь: воротник, часы на запястье или выбившуюся прядь. Не отскакивай сразу.",
       "secondTask": null,
       "timerSeconds": null,
       "guessPairs": null,
@@ -460,7 +550,7 @@
       "role": "he",
       "format": "timed",
       "title": "Момент сдвига",
-      "prompt": "За 45 секунд скажи ей вполголоса, в какую именно минуту вечера тебе впервые захотелось подойти ближе, чем принято на первом свидании.",
+      "prompt": "За 45 секунд скажи ей вполголоса, в какую именно минуту вечера тебе впервые захотелось подойти теплее, чем принято на первом свидании.",
       "secondTask": null,
       "timerSeconds": 45,
       "guessPairs": null,
@@ -496,10 +586,34 @@
       "secondTask": null,
       "timerSeconds": null,
       "guessPairs": [
-        { "id": "p1", "leftLabel": "Тихий шёпот", "leftIcon": "whisper", "rightLabel": "Медленный танец", "rightIcon": "dance" },
-        { "id": "p2", "leftLabel": "Такси для двоих", "leftIcon": "taxi", "rightLabel": "Прогулка до угла", "rightIcon": "walk" },
-        { "id": "p3", "leftLabel": "Погорячее", "leftIcon": "chili", "rightLabel": "Помягче", "rightIcon": "honey" },
-        { "id": "p4", "leftLabel": "Не уходить сейчас", "leftIcon": "moon", "rightLabel": "Встретить рассвет", "rightIcon": "sunrise" }
+        {
+          "id": "p1",
+          "leftLabel": "Тихий шёпот",
+          "leftIcon": "whisper",
+          "rightLabel": "Медленный танец",
+          "rightIcon": "dance"
+        },
+        {
+          "id": "p2",
+          "leftLabel": "Такси для двоих",
+          "leftIcon": "taxi",
+          "rightLabel": "Прогулка до угла",
+          "rightIcon": "walk"
+        },
+        {
+          "id": "p3",
+          "leftLabel": "Погорячее",
+          "leftIcon": "chili",
+          "rightLabel": "Помягче",
+          "rightIcon": "honey"
+        },
+        {
+          "id": "p4",
+          "leftLabel": "Не уходить сейчас",
+          "leftIcon": "moon",
+          "rightLabel": "Встретить рассвет",
+          "rightIcon": "sunrise"
+        }
       ],
       "companion": "he",
       "companionLine": "Если ответы совпали в последних двух парах, карты вам больше почти не понадобятся.",
@@ -607,50 +721,6 @@
       "companionLine": "Правильный финал не ставит точку — он оставляет послевкусие, из-за которого хочется повторить.",
       "contactGain": 14,
       "chemistryGain": 16
-    }
-  ],
-  "whims": [
-    {
-      "id": "w-he-1",
-      "role": "he",
-      "title": "Первый живой смех",
-      "objective": "Рассмешить её в первые 10 минут без заготовленных шуток и историй про бывших.",
-      "chemistryBonus": 15
-    },
-    {
-      "id": "w-he-2",
-      "role": "he",
-      "title": "Спокойный взгляд",
-      "objective": "Выдержать 15 секунд прямого зрительного контакта и улыбнуться первым, не отводя глаз.",
-      "chemistryBonus": 15
-    },
-    {
-      "id": "w-he-3",
-      "role": "he",
-      "title": "Тёплая пауза",
-      "objective": "По обоюдному согласию коснуться её запястья или ладони во время разговора и не торопиться убирать руку.",
-      "chemistryBonus": 15
-    },
-    {
-      "id": "w-she-1",
-      "role": "she",
-      "title": "Перехват инициативы",
-      "objective": "Первой предложить пересесть ближе, сменить локацию или пройтись пешком после счёта.",
-      "chemistryBonus": 15
-    },
-    {
-      "id": "w-she-2",
-      "role": "she",
-      "title": "Секрет вполголоса",
-      "objective": "Сказать ему одну честную фразу шёпотом так, чтобы он на пару секунд замолчал и улыбнулся.",
-      "chemistryBonus": 15
-    },
-    {
-      "id": "w-she-3",
-      "role": "she",
-      "title": "Точная деталь",
-      "objective": "Заметить мелочь в его голосе, взгляде или привычках и озвучить её раньше, чем он сам успеет спросить.",
-      "chemistryBonus": 15
     }
   ]
 }
