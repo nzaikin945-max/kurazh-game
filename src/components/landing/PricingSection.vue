@@ -1,116 +1,75 @@
 <script setup lang="ts">
-import { ArrowRight, Check } from 'lucide-vue-next'
+import { Check } from 'lucide-vue-next'
+import { BRAND } from '@/config/brand'
 import { PRICING_PLANS } from '@/data/landing'
 
 const appUrl = `${import.meta.env.BASE_URL}app/`
-const boxBeautyUrl = `${import.meta.env.BASE_URL}renders/box-open-beauty.webp`
 </script>
 
 <template>
-  <section id="pricing" class="bg-gradient-to-b from-blush-soft/75 to-blush py-20 sm:py-28">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <!-- Physical Collector Edition Highlight Banner with Real Blender Render -->
-      <div class="mb-16 grid items-center gap-8 rounded-[32px] border border-blush-border bg-white p-7 shadow-berry sm:p-10 lg:grid-cols-12">
-        <div class="flex justify-center lg:col-span-6">
-          <img
-            :src="boxBeautyUrl"
-            alt="Печатная подарочная коробка Малинка — 3D-визуализация"
-            class="h-auto max-h-[340px] w-auto object-contain drop-shadow-[0_24px_36px_rgba(216,27,96,0.2)] transition-transform duration-500 hover:scale-[1.03]"
-            decoding="async"
-          />
-        </div>
-
-        <div class="lg:col-span-6">
-          <span class="inline-flex rounded-full bg-berry-soft px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-berry">
-            Скоро в печати · предзаказ
-          </span>
-          <h2 class="mt-4 text-2xl font-extrabold leading-tight text-plum-ink sm:text-[36px]">
-            Есть отдельная <span class="font-serif-italic font-semibold text-berry">печатная коробка</span>
-          </h2>
-          <p class="mt-3 text-base leading-relaxed text-plum-secondary">
-            Плотные скруглённые карты, бархатистая бело-розовая коробка с золотым кантом и свежий
-            повод убрать телефоны подальше на целый вечер.
-          </p>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <a
-              :href="appUrl"
-              class="btn-berry inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-sm font-bold"
-            >
-              <span>Попробовать онлайн сначала</span>
-              <ArrowRight class="h-4 w-4" />
-            </a>
-            <span class="font-mono text-xs text-plum-secondary">
-              35 карт · 5 глав
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pricing Grid -->
+  <section id="pricing" class="border-b border-white/[0.06] bg-sims-surface/40 py-16 sm:py-24">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl text-center">
-        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-berry">
+        <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-sims-emerald">
           Доступ
         </p>
-        <h2 class="mt-3 text-3xl font-extrabold leading-tight text-plum-ink sm:text-[42px]">
-          Начните бесплатно. <span class="font-serif-italic font-semibold text-berry">Дальше — по желанию</span>
+        <h2 class="mt-2 text-3xl font-extrabold leading-tight text-sims-ink sm:text-[40px]">
+          Начните бесплатно. Полная колода — разово
         </h2>
-        <p class="mt-3 text-base text-plum-secondary">
-          Никаких скрытых списаний и автопродления. Цены помечены как заглушки в конфиге.
+        <p class="mt-3 text-sm text-sims-muted sm:text-base">
+          Без подписок и автосписаний. Цены помечены как заглушки в конфиге.
         </p>
       </div>
 
-      <div class="mt-12 grid items-stretch gap-5 lg:grid-cols-3">
+      <div class="mt-10 grid items-stretch gap-5 md:grid-cols-2">
         <article
           v-for="plan in PRICING_PLANS"
           :key="plan.id"
-          class="relative flex flex-col justify-between rounded-[28px] border bg-white p-7 transition-transform duration-300 hover:-translate-y-1 sm:p-8"
+          class="relative flex flex-col justify-between rounded-[24px] border p-6 sm:p-8"
           :class="
             plan.primary
-              ? 'border-berry/50 shadow-berry ring-2 ring-berry/10'
-              : 'border-blush-border shadow-sm'
+              ? 'border-sims-emerald/55 bg-sims-elevated shadow-sims'
+              : 'border-white/[0.09] bg-sims-surface'
           "
         >
           <span
             v-if="plan.badge"
-            class="absolute -top-3 left-7 rounded-full px-3.5 py-1 text-[11px] font-bold"
-            :class="
-              plan.primary
-                ? 'bg-berry text-white shadow-sm'
-                : 'border border-blush-border bg-white text-plum-ink'
-            "
+            class="absolute -top-3 left-6 rounded-full bg-sims-emerald px-3 py-0.5 text-[11px] font-extrabold text-sims-emerald-ink"
           >
             {{ plan.badge }}
           </span>
 
           <div>
-            <h3 class="text-xl font-extrabold text-plum-ink">
+            <h3 class="text-xl font-extrabold text-sims-ink">
               {{ plan.title }}
             </h3>
-            <p class="mt-1.5 text-sm text-plum-secondary">
+            <p class="mt-1.5 text-sm text-sims-muted">
               {{ plan.description }}
             </p>
 
-            <div class="mt-6 border-b border-blush-border pb-5">
-              <p class="text-4xl font-extrabold tracking-tight text-plum-ink">
+            <div class="mt-6 border-b border-white/[0.08] pb-5">
+              <p class="font-mono text-4xl font-bold tracking-tight text-sims-ink">
                 {{ plan.price }}
               </p>
-              <p class="mt-1 text-xs font-medium text-berry">
+              <p class="mt-1 text-xs font-semibold text-sims-emerald">
                 {{ plan.periodNote }}
               </p>
             </div>
 
-            <ul class="mt-6 space-y-3 text-sm text-plum-ink">
+            <ul class="mt-6 space-y-3 text-sm text-sims-ink/90">
               <li v-for="feat in plan.features" :key="feat" class="flex items-start gap-2.5">
-                <Check class="mt-0.5 h-4 w-4 shrink-0 text-berry" />
+                <Check class="mt-0.5 h-4 w-4 shrink-0 text-sims-emerald" />
                 <span>{{ feat }}</span>
               </li>
             </ul>
           </div>
 
           <a
-            :href="appUrl"
-            class="mt-8 inline-flex min-h-[50px] w-full items-center justify-center rounded-full px-6 text-sm font-bold"
-            :class="plan.primary ? 'btn-berry' : 'btn-outline-blush'"
+            :href="plan.ctaKind === 'bot' ? BRAND.botUrl : appUrl"
+            :target="plan.ctaKind === 'bot' ? '_blank' : undefined"
+            :rel="plan.ctaKind === 'bot' ? 'noopener noreferrer' : undefined"
+            class="mt-8 inline-flex min-h-[50px] w-full items-center justify-center rounded-full px-6 text-sm"
+            :class="plan.primary ? 'btn-sims-primary' : 'btn-sims-secondary'"
           >
             {{ plan.ctaLabel }}
           </a>

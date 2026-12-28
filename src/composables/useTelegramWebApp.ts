@@ -1,5 +1,5 @@
 import { ref, onMounted, onUnmounted } from 'vue'
-import { BRAND } from '@/config/brand'
+import { APP_NAME, BRAND } from '@/config/brand'
 
 interface TelegramHapticFeedback {
   impactOccurred: (style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void
@@ -71,9 +71,9 @@ export function useTelegramWebApp() {
       wa.ready()
       wa.expand()
       wa.disableVerticalSwipes?.()
-      wa.setHeaderColor?.('#FFF9FB')
-      wa.setBackgroundColor?.('#FFF9FB')
-      wa.setBottomBarColor?.('#FFF9FB')
+      wa.setHeaderColor?.('#0F141A')
+      wa.setBackgroundColor?.('#0F141A')
+      wa.setBottomBarColor?.('#0F141A')
     } catch {
       // Browser fallback
     }
@@ -125,7 +125,7 @@ export function useTelegramWebApp() {
   }
 
   function shareBot() {
-    const text = 'Давай сыграем в «Малинку» — 18+ игру для свиданий вдвоём'
+    const text = `Запускай «${APP_NAME}» — 18+ игру для свиданий в стиле The Sims`
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(BRAND.botUrl)}&text=${encodeURIComponent(text)}`
     const wa = getWebApp()
     if (wa?.openTelegramLink && isTelegram.value) {

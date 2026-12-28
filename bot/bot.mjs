@@ -1,4 +1,4 @@
-// Minimal zero-dependency Telegram bot responder for @malinka_18_bot
+// Minimal zero-dependency Telegram bot responder for @malinka_18_bot («БЛИЖЕ»)
 // Requires Node.js 20+ and BOT_TOKEN environment variable (never hardcode tokens!).
 // Run: BOT_TOKEN=your_token node bot/bot.mjs
 
@@ -29,10 +29,10 @@ async function tg(method, body) {
 function appKeyboard() {
   return {
     inline_keyboard: [
-      [{ text: '🍓 Открыть «Малинку»', web_app: { url: APP_URL } }],
+      [{ text: 'Открыть «БЛИЖЕ»', web_app: { url: APP_URL } }],
       [
-        { text: '🎲 Угадай выбор', web_app: { url: `${APP_URL}?mode=guess` } },
-        { text: '🌐 Сайт с демо', url: SITE_URL },
+        { text: 'Угадай выбор', web_app: { url: `${APP_URL}?mode=guess` } },
+        { text: 'Сайт с демо', url: SITE_URL },
       ],
     ],
   }
@@ -47,14 +47,14 @@ async function handleMessage(msg) {
     await tg('sendMessage', {
       chat_id: chatId,
       text: [
-        '🍓 <b>Малинка (18+)</b> — игра для свидания вдвоём на одном телефоне.',
+        '<b>БЛИЖЕ (18+)</b> — игра для свидания в стиле The Sims на одном телефоне.',
         '',
-        '• 5 глав · 35 карт от лёгкого старта до «На грани»',
-        '• Раунды «Угадай выбор», задания в два шага и таймер пауз',
-        '• Советы Александра Рудника внутри каждой карты',
-        '• Первая глава — бесплатно',
+        '• Шкалы «Контакт» и «Химия», 5 мудлетов от лёгкости до «На грани»',
+        '• 35 живых карточек-действий: Флирт, Движ, Откровенно, Смелее 18+',
+        '• Помощники Макс и Лия с короткими подсказками',
+        '• Первая стадия — бесплатно',
         '',
-        'Нажми кнопку ниже, чтобы открыть игру прямо в Telegram:',
+        'Нажми кнопку ниже, чтобы открыть игру:',
       ].join('\n'),
       parse_mode: 'HTML',
       reply_markup: appKeyboard(),
@@ -70,7 +70,7 @@ async function handleMessage(msg) {
         '',
         '• Игра создана для двух совершеннолетних участников.',
         '• Любую карту можно пропустить сразу и без объяснений.',
-        '• Без мата, давления и пошлости — только лёгкость, флирт и взаимное согласие.',
+        '• Без мата, давления и пошлости — только игра, смех и взаимное согласие.',
       ].join('\n'),
       parse_mode: 'HTML',
       reply_markup: appKeyboard(),
@@ -81,9 +81,9 @@ async function handleMessage(msg) {
   if (text.startsWith('/site')) {
     await tg('sendMessage', {
       chat_id: chatId,
-      text: `Сайт игры с 3D-превью и живым демо: ${SITE_URL}`,
+      text: `Сайт игры с живым демо и 3D-кристаллом: ${SITE_URL}`,
       reply_markup: {
-        inline_keyboard: [[{ text: '🌐 Открыть сайт', url: SITE_URL }]],
+        inline_keyboard: [[{ text: 'Открыть сайт', url: SITE_URL }]],
       },
     })
   }

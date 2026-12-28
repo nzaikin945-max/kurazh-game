@@ -1,118 +1,145 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import gsap from 'gsap'
-import { ArrowRight } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { ArrowRight, Check, SkipForward } from 'lucide-vue-next'
 import InteractiveCard from '@/components/shared/InteractiveCard.vue'
-import { DEMO_GUESS_CARD, DEMO_HE_CARD, DEMO_SHE_CARD } from '@/data/cards'
+import SimsMetersHud from '@/components/shared/SimsMetersHud.vue'
+import { BRAND } from '@/config/brand'
+import { DEMO_CARDS_BY_CATEGORY } from '@/data/cards'
+import { CATEGORY_SHORT_LABELS, type FloatFx, type SimsCategory, type StageId } from '@/types/game'
 
 const appUrl = `${import.meta.env.BASE_URL}app/`
-const berryImg = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
 
-type DemoTab = 'guess' | 'she' | 'he'
-const activeTab = ref<DemoTab>('guess')
-const deckRef = ref<HTMLElement | null>(null)
+const categoryOrder: readonly SimsCategory[] = ['flirt', 'challenge', 'honest', 'bold']
+const activeCat = ref<SimsCategory>('flirt')
+const contact = ref(28)
+const chemistry = ref(22)
+const fx = ref<FloatFx[]>([])
+let fxSeq = 1
 
-watch(activeTab, () => {
-  if (deckRef.value) {
-    gsap.fromTo(
-      deckRef.value,
-      { scale: 0.96, y: 10 },
-      { scale: 1, y: 0, duration: 0.42, ease: 'back.out(1.4)' },
-    )
-  }
+const activeCard = computed(() => DEMO_CARDS_BY_CATEGORY[activeCat.value])
+const currentStage = computed<StageId>(() => {
+  const avg = (contact.value + chemistry.value) / 2
+  if (avg >= 82) return 5
+  if (avg >= 64) return 4
+  if (avg >= 48) return 3
+  if (avg >= 32) return 2
+  return 1
 })
 
-const activeCard = computed(() => {
-  if (activeTab.value === 'she') return DEMO_SHE_CARD
-  if (activeTab.value === 'he') return DEMO_HE_CARD
-  return DEMO_GUESS_CARD
-})
+function pushFx(label: string, tone: FloatFx['tone']) {
+  const id = fxSeq++
+  fx.value = [...fx.value.slice(-4), { id, label, tone }]
+  window.setTimeout(() => {
+    fx.value = fx.value.filter((i) => i.id !== id)
+  }, 1150)
+}
 
-const tabs: readonly { id: DemoTab; label: string }[] = [
-  { id: 'guess', label: 'Угадай выбор' },
-  { id: 'she', label: 'Для неё + Задание 2' },
-  { id: 'he', label: 'Для него + Таймер' },
-]
+function handleDone() {
+  const card = activeCard.value
+  contact.value = Math.min(100, contact.value + card.contactGain)
+  chemistry.value = Math.min(100, chemistry.value + card.chemistryGain)
+  pushFx(`+${card.contactGain} Контакт`, 'emerald')
+  pushFx(`+${card.chemistryGain} 🔥 Химия`, 'amber')
+  const nextIdx = (categoryOrder.indexOf(activeCat.value) + 1) % categoryOrder.length
+  activeCat.value = categoryOrder[nextIdx]
+}
+
+function handleSkip() {
+  const nextIdx = (categoryOrder.indexOf(activeCat.value) + 1) % categoryOrder.length
+  activeCat.value = categoryOrder[nextIdx]
+}
+
+function handleBonus(amount: number) {
+  chemistry.value = Math.min(100, chemistry.value + amount)
+  pushFx(`+${amount} 🔥 Бонус`, 'amber')
+}
 </script>
 
 <template>
-  <section id="demo" class="relative overflow-hidden bg-gradient-to-b from-blush to-[#FFF0F6] py-20 sm:py-28">
-    <!-- Floating Blender sculpted raspberry accents on desktop -->
-    <img
-      :src="berryImg"
-      alt=""
-      aria-hidden="true"
-      class="animate-float-slow pointer-events-none absolute -left-8 top-24 hidden w-36 rotate-[-18deg] opacity-90 drop-shadow-[0_18px_28px_rgba(216,27,96,0.22)] lg:block"
-      loading="lazy"
-    />
-    <img
-      :src="berryImg"
-      alt=""
-      aria-hidden="true"
-      class="animate-float-slow pointer-events-none absolute -right-10 bottom-20 hidden w-44 rotate-[16deg] opacity-85 drop-shadow-[0_18px_28px_rgba(216,27,96,0.22)] lg:block"
-      loading="lazy"
-    />
-
-    <div class="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+  <section id="demo" class="border-b border-white/[0.06] bg-sims-bg py-16 sm:py-24">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl text-center">
-        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-berry">
-          Живое демо
+        <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-sims-cyan">
+          Интерактивное демо
         </p>
-        <h2 class="mt-3 text-3xl font-extrabold leading-tight text-plum-ink sm:text-[42px]">
-          Сыграйте <span class="font-serif-italic font-semibold text-berry">прямо сейчас</span>
+        <h2 class="mt-2 text-3xl font-extrabold leading-tight text-sims-ink sm:text-[40px]">
+          Попробуйте ход прямо сейчас
         </h2>
-        <p class="mt-3 text-base text-plum-secondary">
-          Все три механики из реальной колоды — нажимайте на пары, открывайте второе задание,
-          запускайте таймер и Совет Саши.
+        <p class="mt-3 text-sm text-sims-muted sm:text-base">
+          Переключайте категории, нажимайте пары, открывайте второй шаг и жмите «Сделали ++».
         </p>
       </div>
 
-      <!-- Format Tabs -->
-      <div class="mt-9 flex flex-wrap justify-center gap-2">
+      <!-- Category Tabs -->
+      <div class="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button
-          v-for="tab in tabs"
-          :key="tab.id"
+          v-for="cat in categoryOrder"
+          :key="cat"
           type="button"
-          class="min-h-[42px] rounded-full border px-5 text-xs font-bold transition-all sm:text-sm"
+          class="min-h-[42px] rounded-xl border px-3 text-xs font-bold transition-all sm:text-sm"
           :class="
-            activeTab === tab.id
-              ? 'border-berry bg-berry text-white shadow-berry-soft'
-              : 'border-blush-border bg-white text-plum-secondary hover:border-berry/40 hover:text-plum-ink'
+            activeCat === cat
+              ? 'border-sims-cyan bg-sims-cyan/15 text-sims-cyan'
+              : 'border-white/[0.08] bg-sims-surface text-sims-muted hover:border-white/20 hover:text-sims-ink'
           "
-          @click="activeTab = tab.id"
+          @click="activeCat = cat"
         >
-          {{ tab.label }}
+          {{ CATEGORY_SHORT_LABELS[cat] }}
         </button>
       </div>
 
-      <!-- Physical Stacked Card Deck Wrapper -->
-      <div ref="deckRef" class="relative mx-auto mt-10 max-w-[468px]">
-        <!-- Back stacked cards peeking out for real physical depth -->
-        <div
-          class="pointer-events-none absolute inset-0 translate-y-2 -rotate-2 rounded-[28px] border border-him-border bg-him-bg/80 shadow-sm"
-          aria-hidden="true"
-        ></div>
-        <div
-          class="pointer-events-none absolute inset-0 translate-y-1 rotate-2 rounded-[28px] border border-her-border bg-her-bg/90 shadow-sm"
-          aria-hidden="true"
-        ></div>
+      <!-- Live Meters + Card -->
+      <div class="mt-5 space-y-4">
+        <SimsMetersHud
+          :contact="contact"
+          :chemistry="chemistry"
+          :stage="currentStage"
+          :fx="fx"
+        />
 
-        <div class="relative z-10">
-          <InteractiveCard :card="activeCard" />
+        <InteractiveCard
+          :card="activeCard"
+          @bonus-unlocked="handleBonus"
+          @timer-complete="() => pushFx('+⚡️ Таймер', 'cyan')"
+        />
+
+        <div class="grid grid-cols-2 gap-3 sm:flex sm:justify-center">
+          <button
+            type="button"
+            class="btn-sims-secondary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-sm"
+            @click="handleSkip"
+          >
+            <SkipForward class="h-4 w-4" />
+            <span>Пропустить</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-sims-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 text-sm"
+            @click="handleDone"
+          >
+            <Check class="h-4 w-4" />
+            <span>Сделали ++</span>
+          </button>
         </div>
       </div>
 
-      <div class="mt-10 text-center">
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
         <a
-          :href="appUrl"
-          class="btn-berry inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-8 text-sm font-bold"
+          :href="BRAND.botUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-sims-primary inline-flex min-h-[48px] items-center gap-2 rounded-full px-7 text-sm"
         >
-          <span>Открыть все 35 карт</span>
+          <span>Все 35 карт в Telegram</span>
           <ArrowRight class="h-4 w-4" />
         </a>
-        <p class="mt-2.5 text-xs text-plum-secondary">
-          Первая глава бесплатно · можно попробовать прямо в браузере
-        </p>
+        <a
+          :href="appUrl"
+          class="btn-sims-secondary inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-sm"
+        >
+          <span>Открыть /app/</span>
+        </a>
       </div>
     </div>
   </section>

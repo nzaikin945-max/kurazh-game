@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { Lock, X } from 'lucide-vue-next'
+import PlumbobDiamond from '@/components/shared/PlumbobDiamond.vue'
 import { useGameState } from '@/composables/useGameState'
 import { useTelegramWebApp } from '@/composables/useTelegramWebApp'
 import { STAGES } from '@/data/stages'
@@ -16,10 +17,10 @@ const tg = useTelegramWebApp()
 const game = useGameState()
 
 const menuOpen = ref(false)
-const missionOpen = ref(false)
+const whimOpen = ref(false)
 
 const stageLabel = computed(
-  () => `Глава ${game.currentStageMeta.value.code} · ${game.currentStageMeta.value.title}`,
+  () => `${game.currentStageMeta.value.code} · ${game.currentStageMeta.value.title}`,
 )
 
 function handleBack() {
@@ -28,8 +29,8 @@ function handleBack() {
     menuOpen.value = false
     return
   }
-  if (missionOpen.value) {
-    missionOpen.value = false
+  if (whimOpen.value) {
+    whimOpen.value = false
     return
   }
   game.goStart()
@@ -65,6 +66,20 @@ function handleReset() {
   menuOpen.value = false
 }
 
+function handleDone() {
+  tg.hapticNotification('success')
+  game.completeCard(0)
+}
+
+function handleBonus(amount: number) {
+  tg.hapticImpact('medium')
+  game.state.chemistry = Math.min(100, game.state.chemistry + amount)
+  game.floatFx.value = [
+    ...game.floatFx.value.slice(-3),
+    { id: Date.now(), label: `+${amount} 🔥 Шаг 2`, tone: 'amber' },
+  ]
+}
+
 onMounted(() => {
   const modeParam =
     typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('mode') : null
@@ -75,15 +90,27 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-[100dvh] justify-center overscroll-none bg-[#FCEBF2]/45 text-plum-ink">
-    <div class="flex min-h-[100dvh] w-full max-w-[440px] flex-col bg-blush sm:border-x sm:border-blush-border sm:shadow-berry-soft">
+  <div class="flex min-h-[100dvh] justify-center overscroll-none bg-[#0B0F14] text-sims-ink">
+    <div class="relative flex min-h-[100dvh] w-full max-w-[440px] flex-col bg-sims-bg sm:border-x sm:border-white/[0.08]">
+      <!-- Moodlet Toast Banner -->
+      <div
+        v-if="game.moodletToast.value"
+        class="pointer-events-none fixed left-1/2 top-16 z-40 -translate-x-1/2 rounded-full border border-sims-emerald/45 bg-sims-elevated px-4 py-1.5 font-mono text-xs font-bold text-sims-emerald shadow-sims"
+      >
+        {{ game.moodletToast.value }}
+      </div>
+
       <TmaHeader
         v-if="game.state.screen !== 'splash'"
         :screen="game.state.screen"
+        :stage="game.state.currentStage"
         :stage-label="stageLabel"
         :counter-label="game.cardCounterLabel.value"
+        :contact="game.state.contact"
+        :chemistry="game.state.chemistry"
+        :fx="game.floatFx.value"
         @back="handleBack"
-        @open-mission="missionOpen = true"
+        @open-whim="whimOpen = true"
         @open-menu="menuOpen = true"
       />
 
@@ -95,6 +122,8 @@ onMounted(() => {
           :selected-stage="game.state.currentStage"
           :demo-unlocked-all="game.state.demoUnlockedAll"
           :user-name="tg.userName.value"
+          :contact="game.state.contact"
+          :chemistry="game.state.chemistry"
           @start="handleStart"
           @start-guess="handleStartGuess"
           @unlock-demo="() => { game.unlockAllDemoStages(); tg.hapticImpact('light') }"
@@ -105,16 +134,23 @@ onMounted(() => {
           v-else-if="game.state.screen === 'game'"
           :card="game.currentCard.value"
           :active-side="game.state.activeSide"
+          :active-category="game.state.activeCategory"
           :can-go-prev="game.canGoPrev.value"
           @set-side="(s) => { game.setSide(s); tg.hapticSelect() }"
+          @set-category="(c) => { game.setCategory(c); tg.hapticSelect() }"
           @prev="() => { game.prevCard(); tg.hapticImpact('light') }"
-          @next="() => { game.nextCard(); tg.hapticImpact('medium') }"
+          @skip="() => { game.skipCard(); tg.hapticSelect() }"
+          @done="handleDone"
+          @bonus-unlocked="handleBonus"
           @timer-complete="() => tg.hapticNotification('success')"
-          @haptic="(s) => tg.hapticImpact(s)"
         />
 
         <TmaSummaryScreen
           v-else
+          :contact="game.state.contact"
+          :chemistry="game.state.chemistry"
+          :completed-count="game.state.completedCardIds.length"
+          :stage="game.state.currentStage"
           @choose-stage="() => { game.goStart(); tg.hapticSelect() }"
           @replay="() => { game.resetGame(); game.startGame(1); tg.hapticImpact('medium') }"
           @share="() => { tg.hapticImpact('light'); tg.shareBot() }"
@@ -122,22 +158,25 @@ onMounted(() => {
       </main>
     </div>
 
-    <!-- Chapter Switcher Sheet -->
+    <!-- Moodlet Switcher Sheet -->
     <Teleport to="body">
       <div
         v-if="menuOpen"
-        class="fixed inset-0 z-50 flex items-end justify-center bg-plum-night/50 backdrop-blur-sm sm:items-center sm:p-4"
+        class="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
         role="dialog"
         aria-modal="true"
-        aria-label="Главы и меню"
+        aria-label="Мудлеты и меню"
         @click.self="menuOpen = false"
       >
-        <div class="safe-pb w-full max-w-[440px] rounded-t-[28px] border border-blush-border bg-white p-6 shadow-berry sm:rounded-[28px]">
+        <div class="w-full max-w-[440px] rounded-t-[24px] border border-white/[0.12] bg-sims-surface p-5 shadow-sims sm:rounded-[24px]">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold text-plum-ink">Пять глав</h2>
+            <div class="flex items-center gap-2">
+              <PlumbobDiamond :stage="game.state.currentStage" size="sm" />
+              <h2 class="text-base font-extrabold text-sims-ink">Пять мудлетов</h2>
+            </div>
             <button
               type="button"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-blush-border text-plum-secondary hover:text-plum-ink"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-sims-muted hover:text-sims-ink"
               aria-label="Закрыть"
               @click="menuOpen = false"
             >
@@ -145,7 +184,7 @@ onMounted(() => {
             </button>
           </div>
 
-          <div class="mt-4 divide-y divide-blush-border">
+          <div class="mt-4 divide-y divide-white/[0.07]">
             <button
               v-for="stage in STAGES"
               :key="stage.id"
@@ -154,32 +193,41 @@ onMounted(() => {
               @click="handleSelectStage(stage.id)"
             >
               <span class="flex items-center gap-3">
-                <span class="font-mono text-xs font-bold text-berry">{{ stage.code }}</span>
+                <span class="font-mono text-xs font-bold" :style="{ color: stage.accent }">
+                  {{ stage.code }}
+                </span>
                 <span
-                  :class="game.state.currentStage === stage.id ? 'font-bold text-berry' : 'font-medium text-plum-ink'"
+                  :class="
+                    game.state.currentStage === stage.id
+                      ? 'font-extrabold text-sims-emerald'
+                      : 'font-semibold text-sims-ink'
+                  "
                 >
                   {{ stage.title }}
                 </span>
+                <span class="text-xs text-sims-dim">{{ stage.moodletLabel }}</span>
               </span>
-              <Lock v-if="!game.isStageUnlocked(stage.id)" class="h-3.5 w-3.5 text-plum-muted" />
+              <Lock v-if="!game.isStageUnlocked(stage.id)" class="h-3.5 w-3.5 text-sims-dim" />
             </button>
           </div>
 
           <button
             type="button"
-            class="btn-outline-blush mt-5 min-h-[44px] w-full rounded-full text-xs font-bold"
+            class="btn-sims-secondary mt-5 min-h-[44px] w-full rounded-full text-xs"
             @click="handleReset"
           >
-            Начать заново
+            Сбросить прогресс
           </button>
         </div>
       </div>
     </Teleport>
 
     <HiddenMissionSheet
-      :open="missionOpen"
+      :open="whimOpen"
       :active-side="game.state.activeSide"
-      @close="missionOpen = false"
+      :completed-ids="game.state.completedWhimIds"
+      @close="whimOpen = false"
+      @complete="(id, bonus) => { game.completeWhim(id, bonus); tg.hapticNotification('success') }"
     />
   </div>
 </template>

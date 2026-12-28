@@ -7,24 +7,49 @@ export const PLAYER_ROLES = {
 export type PlayerRole = (typeof PLAYER_ROLES)[keyof typeof PLAYER_ROLES]
 export type ActiveSide = 'he' | 'she'
 
+export const SIMS_CATEGORIES = {
+  flirt: 'flirt',
+  challenge: 'challenge',
+  honest: 'honest',
+  bold: 'bold',
+} as const
+
+export type SimsCategory = (typeof SIMS_CATEGORIES)[keyof typeof SIMS_CATEGORIES]
+export type CategoryFilter = 'all' | SimsCategory
+
+export const CATEGORY_LABELS: Record<SimsCategory, string> = {
+  flirt: 'Флирт',
+  challenge: 'Движ / Челлендж',
+  honest: 'Откровенно',
+  bold: 'Смелее 18+',
+}
+
+export const CATEGORY_SHORT_LABELS: Record<SimsCategory, string> = {
+  flirt: 'Флирт',
+  challenge: 'Движ',
+  honest: 'Откровенно',
+  bold: 'Смелее',
+}
+
+export const CATEGORY_ACCENTS: Record<SimsCategory, string> = {
+  flirt: '#38BDF8',
+  challenge: '#22C55E',
+  honest: '#F59E0B',
+  bold: '#F97316',
+}
+
 export const CARD_FORMATS = {
+  action: 'action',
   guess: 'guess',
   multistep: 'multistep',
   timed: 'timed',
-  question: 'question',
 } as const
 
 export type CardFormat = (typeof CARD_FORMATS)[keyof typeof CARD_FORMATS]
 
-export const ROLE_LABELS: Record<PlayerRole, string> = {
-  he: 'Задание для него',
-  she: 'Задание для неё',
-  both: 'Задание для двоих',
-}
-
 export const ROLE_SHORT_LABELS: Record<PlayerRole, string> = {
-  he: 'Для него',
-  she: 'Для неё',
+  he: 'Он',
+  she: 'Она',
   both: 'Вместе',
 }
 
@@ -69,36 +94,43 @@ export type StageId = (typeof STAGE_IDS)[number]
 export interface GameCard {
   id: string
   stage: StageId
+  category: SimsCategory
   role: PlayerRole
   format: CardFormat
   title: string
   prompt: string
   secondTask?: string[] | null
-  bonusPrompt?: string | null
-  sashaTip: string
   timerSeconds: 30 | 45 | 60 | null
   guessPairs?: GuessPair[] | null
+  companion: ActiveSide
+  companionLine: string
+  contactGain: number
+  chemistryGain: number
 }
 
-export interface HiddenMission {
+export interface SimsWhim {
   id: string
   role: ActiveSide
   title: string
   objective: string
+  chemistryBonus: number
 }
 
 export interface StageMeta {
   id: StageId
   code: string
   title: string
-  archetype: string
+  moodletLabel: string
   subtitle: string
   isFree: boolean
-  moodLabel: string
-  bgFrom: string
-  bgTo: string
-  isDark: boolean
+  accent: string
   sampleCardId: string
+}
+
+export interface FloatFx {
+  id: number
+  label: string
+  tone: 'emerald' | 'cyan' | 'amber'
 }
 
 export type TmaScreen = 'start' | 'splash' | 'game' | 'summary'
@@ -107,10 +139,14 @@ export interface PersistedGameState {
   screen: TmaScreen
   activeSide: ActiveSide
   currentStage: StageId
+  activeCategory: CategoryFilter
   currentCardId: string | null
+  contact: number
+  chemistry: number
   demoUnlockedAll: boolean
   completedCardIds: string[]
   skippedCardIds: string[]
+  completedWhimIds: string[]
 }
 
 export interface LegalDocContent {

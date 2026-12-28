@@ -5,15 +5,10 @@
 @layer base {
   html,
   body {
-    background-color: #fff9fb;
-    color: #1b1018;
+    background-color: #0f141a;
+    color: #f3f6fa;
     font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     overflow-x: clip;
-  }
-
-  .font-serif-italic {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-style: italic;
   }
 
   .font-mono {
@@ -22,7 +17,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #d81b60;
+    outline: 2px solid #22c55e;
     outline-offset: 2px;
   }
 }

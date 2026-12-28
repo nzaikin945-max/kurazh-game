@@ -1,24 +1,16 @@
 <script setup lang="ts">
-import { BRAND } from '@/config/brand'
-
-const berryUrl = `${import.meta.env.BASE_URL}renders/berry-studio.webp`
+import PlumbobDiamond from '@/components/shared/PlumbobDiamond.vue'
+import { APP_NAME } from '@/config/brand'
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-blush via-[#FFF0F6] to-blush px-6 text-center">
-    <div class="animate-pulse-spark flex h-28 w-28 items-center justify-center rounded-[34px] bg-white shadow-berry">
-      <img
-        :src="berryUrl"
-        :alt="BRAND.name"
-        class="h-24 w-24 object-contain drop-shadow-[0_10px_18px_rgba(216,27,96,0.28)]"
-      />
-    </div>
-    <h1 class="mt-7 text-2xl font-extrabold text-plum-ink">
-      Сейчас случится <span class="font-serif-italic font-semibold text-berry">искра.</span>
+  <section class="flex flex-1 flex-col items-center justify-center bg-sims-bg px-6 text-center">
+    <PlumbobDiamond :stage="1" size="lg" bob />
+    <h1 class="mt-5 text-2xl font-extrabold tracking-tight text-sims-ink">
+      {{ APP_NAME }}
     </h1>
-    <p class="mt-2 text-sm text-plum-secondary">
-      Готовим ваш вечер...
+    <p class="mt-1.5 font-mono text-xs text-sims-muted">
+      Загружаем колоду и помощников...
     </p>
-    <span class="mt-5 h-2 w-2 animate-ping rounded-full bg-berry"></span>
   </section>
 </template>

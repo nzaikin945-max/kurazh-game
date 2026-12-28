@@ -1,12 +1,15 @@
+export const APP_NAME = 'БЛИЖЕ'
+
 export const BRAND = {
-  name: 'Малинка',
+  name: APP_NAME,
   age: '18+',
-  founderName: 'Александр Рудник',
-  founderShort: 'Саша',
-  tagline: 'Онлайн-игра для свиданий',
+  tagline: '18+ игра для свидания в стиле The Sims',
   siteUrl: 'https://nzaikin945-max.github.io/kurazh-game/',
   appUrl: 'https://nzaikin945-max.github.io/kurazh-game/app/',
   botUsername: 'malinka_18_bot',
   botUrl: 'https://t.me/malinka_18_bot',
-  channelNote: 'Авторский канал Александра Рудника',
+  companions: {
+    he: { name: 'Макс', roleLabel: 'Он · ведущий', accent: '#38BDF8' },
+    she: { name: 'Лия', roleLabel: 'Она · ведущая', accent: '#F97316' },
+  },
 } as const
