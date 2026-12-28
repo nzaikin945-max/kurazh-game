@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { MessageCircle, X } from 'lucide-vue-next'
+import { X } from 'lucide-vue-next'
 import { BRAND } from '@/config/brand'
-import type { ActiveSide } from '@/types/game'
+import { SASHA_STAGE_NOTES } from '@/data/landing'
+import type { ActiveSide, StageId } from '@/types/game'
 
 const props = defineProps<{
   side: ActiveSide
   line: string
   cardId: string
+  stage: StageId
 }>()
+
+const sashaNote = computed(() => SASHA_STAGE_NOTES[props.stage] ?? SASHA_STAGE_NOTES[1])
 
 const isOpen = ref(false)
 const revealedText = ref('')
@@ -91,17 +95,13 @@ onUnmounted(() => {
 
     <button
       type="button"
-      class="group relative z-20 flex min-h-[96px] cursor-pointer items-center justify-end gap-1.5 pl-2 focus-visible:outline-offset-[-2px]"
+      class="group relative z-20 flex min-h-[96px] cursor-pointer items-end justify-end focus-visible:outline-offset-[-2px]"
       :class="isOpen ? 'pointer-events-none opacity-0' : 'opacity-100'"
       :aria-hidden="isOpen"
       :tabindex="isOpen ? -1 : 0"
       :aria-label="`Открыть подсказку от ${info.name}`"
       @click="isOpen = true"
     >
-      <span class="inline-flex items-center gap-1 rounded-full border border-sims-line bg-sims-white px-2.5 py-1.5 text-[11px] font-bold text-sims-green-ink shadow-sims transition-transform duration-200 group-hover:-translate-x-1">
-        <MessageCircle class="h-3.5 w-3.5" />
-        <span>Подсказка</span>
-      </span>
       <span class="animate-peek-wiggle block h-[122px] w-auto overflow-hidden transition-transform duration-200 ease-out group-hover:-translate-x-1.5 sm:h-[132px]">
         <img
           :src="peekUrl"
@@ -141,7 +141,6 @@ onUnmounted(() => {
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <p class="text-sm font-bold text-sims-ink">{{ info.name }}</p>
-            <p class="text-[11px] font-semibold text-sims-green-ink">{{ info.roleLabel }}</p>
           </div>
           <button
             type="button"
@@ -158,12 +157,17 @@ onUnmounted(() => {
           <span aria-hidden="true">{{ revealedText }}</span>
         </p>
 
+        <p class="mt-2.5 rounded-xl border border-sims-line bg-sims-mint px-3 py-2 text-[11px] leading-snug text-sims-muted">
+          <span class="font-bold text-sims-green-ink">От Саши:</span>
+          {{ sashaNote }}
+        </p>
+
         <button
           type="button"
           class="btn-sims-secondary mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-full text-xs"
           @click="isOpen = false"
         >
-          Понятно, спрячься
+          Понятно
         </button>
       </div>
 

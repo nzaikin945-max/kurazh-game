@@ -2,14 +2,19 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import type { StageId } from '@/types/game'
 import { loadSimsCrystalGltf } from './gltfCache'
 
 const props = withDefaults(
   defineProps<{
     pulseKey?: number
+    stage?: StageId
+    sympathy?: number
   }>(),
   {
     pulseKey: 0,
+    stage: 1,
+    sympathy: 18,
   },
 )
 
@@ -27,6 +32,10 @@ let envRT: THREE.WebGLRenderTarget | null = null
 let shadowTex: THREE.CanvasTexture | null = null
 let shadowMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null
 let clonedRoot: THREE.Object3D | null = null
+let sparkGroup: THREE.Group | null = null
+let sparkGeom: THREE.OctahedronGeometry | null = null
+let sparkMat: THREE.MeshPhysicalMaterial | null = null
+let crownRingMesh: THREE.Mesh<THREE.TorusGeometry, THREE.MeshPhysicalMaterial> | null = null
 let rafId = 0
 let resizeRafId = 0
 let resizeObserver: ResizeObserver | null = null
@@ -48,7 +57,7 @@ function makeContactShadow(): THREE.CanvasTexture {
   const ctx = c.getContext('2d')
   if (ctx) {
     const g = ctx.createRadialGradient(128, 128, 10, 128, 128, 118)
-    g.addColorStop(0, 'rgba(21, 128, 61, 0.2)')
+    g.addColorStop(0, 'rgba(21, 128, 61, 0.22)')
     g.addColorStop(0.55, 'rgba(21, 128, 61, 0.07)')
     g.addColorStop(1, 'rgba(255, 255, 255, 0)')
     ctx.fillStyle = g
@@ -62,7 +71,7 @@ function makeContactShadow(): THREE.CanvasTexture {
 watch(
   () => props.pulseKey,
   () => {
-    if (!prefersReduced) spinBoost = 0.24
+    if (!prefersReduced) spinBoost = 0.22
   },
 )
 
@@ -99,6 +108,10 @@ function onPointerMove(e: PointerEvent) {
 
 function onPointerUp() {
   isDragging.value = false
+}
+
+function lerpScalar(cur: number, target: number, alpha: number): number {
+  return cur + (target - cur) * alpha
 }
 
 onMounted(async () => {
@@ -154,12 +167,63 @@ onMounted(async () => {
   const root = new THREE.Group()
   scene.add(root)
 
+  let crystalBodyMesh: THREE.Mesh | null = null
+  let crystalCoreMat: THREE.MeshStandardMaterial | null = null
   let ringInner: THREE.Object3D | null = null
   let ringOuter: THREE.Object3D | null = null
   let plus1: THREE.Object3D | null = null
   let plus2: THREE.Object3D | null = null
   let cardLeft: THREE.Object3D | null = null
   let cardRight: THREE.Object3D | null = null
+  const shards: THREE.Object3D[] = []
+
+  // Base scales from GLB so evolution lerps cleanly to native authored sizes
+  const baseScales = new Map<THREE.Object3D, THREE.Vector3>()
+  const saveScale = (obj: THREE.Object3D | null) => {
+    if (obj) baseScales.set(obj, obj.scale.clone())
+  }
+
+  // Procedural Stage 4: ring of 12 emerald diamond micro-sparks
+  sparkGroup = new THREE.Group()
+  sparkGeom = new THREE.OctahedronGeometry(0.085, 0)
+  sparkGeom.scale(0.85, 1.75, 0.85)
+  sparkMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#22C55E'),
+    emissive: new THREE.Color('#15803D'),
+    emissiveIntensity: 0.65,
+    metalness: 0.25,
+    roughness: 0.08,
+    clearcoat: 1.0,
+    flatShading: true,
+  })
+  const sparkCount = 12
+  for (let i = 0; i < sparkCount; i++) {
+    const angle = (i / sparkCount) * Math.PI * 2
+    const m = new THREE.Mesh(sparkGeom, sparkMat)
+    const r = 1.92
+    m.position.set(Math.cos(angle) * r, Math.sin(angle * 2) * 0.28, Math.sin(angle) * r)
+    m.rotation.set(angle * 0.4, angle, angle * 0.3)
+    sparkGroup.add(m)
+  }
+  sparkGroup.scale.setScalar(0.0001)
+  root.add(sparkGroup)
+
+  // Procedural Stage 5: third champagne-silver / emerald crown halo around equator
+  const crownGeom = new THREE.TorusGeometry(2.08, 0.03, 18, 96)
+  const crownMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#D4AF37'),
+    metalness: 0.92,
+    roughness: 0.14,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    emissive: new THREE.Color('#15803D'),
+    emissiveIntensity: 0.12,
+    envMapIntensity: 1.4,
+  })
+  crownRingMesh = new THREE.Mesh(crownGeom, crownMat)
+  crownRingMesh.rotation.set(Math.PI * 0.46, 0.18, 0)
+  crownRingMesh.scale.setScalar(0.0001)
+  root.add(crownRingMesh)
 
   try {
     const gltf = await loadSimsCrystalGltf()
@@ -170,14 +234,15 @@ onMounted(async () => {
 
     const maxAniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 4
 
-    const crystalBody = clonedRoot.getObjectByName('CrystalBody')
-    if (crystalBody && crystalBody instanceof THREE.Mesh && crystalBody.material instanceof THREE.MeshStandardMaterial) {
-      const old = crystalBody.material
+    const body = clonedRoot.getObjectByName('CrystalBody')
+    if (body && body instanceof THREE.Mesh && body.material instanceof THREE.MeshStandardMaterial) {
+      crystalBodyMesh = body
+      const old = body.material
       if (old.map) {
         old.map.anisotropy = maxAniso
         old.map.needsUpdate = true
       }
-      crystalBody.material = new THREE.MeshPhysicalMaterial({
+      body.material = new THREE.MeshPhysicalMaterial({
         map: old.map,
         color: new THREE.Color('#109E4E'),
         roughness: 0.08,
@@ -216,17 +281,22 @@ onMounted(async () => {
       if (!(obj instanceof THREE.Mesh)) return
       const n = obj.name
       if (n === 'CrystalCore') {
-        obj.material = new THREE.MeshStandardMaterial({
+        crystalCoreMat = new THREE.MeshStandardMaterial({
           color: new THREE.Color('#22C55E'),
           emissive: new THREE.Color('#15803D'),
-          emissiveIntensity: 0.55,
+          emissiveIntensity: 0.38,
           roughness: 0.16,
           metalness: 0.1,
         })
+        obj.material = crystalCoreMat
       } else if (n.startsWith('RingInner') || n.startsWith('RingOuter') || n.includes('Node')) {
         obj.material = metalRingMat
       } else if (n.startsWith('PlusToken') || n.toLowerCase().includes('shard')) {
         obj.material = jewelAccentMat
+        if (n.toLowerCase().includes('shard')) {
+          shards.push(obj)
+          saveScale(obj)
+        }
       } else if (n.startsWith('Card_') && obj.material instanceof THREE.MeshStandardMaterial && obj.material.map) {
         obj.material.map.anisotropy = maxAniso
         obj.material.map.needsUpdate = true
@@ -239,6 +309,30 @@ onMounted(async () => {
     plus2 = clonedRoot.getObjectByName('PlusToken_2') ?? null
     cardLeft = clonedRoot.getObjectByName('Card_Left') ?? null
     cardRight = clonedRoot.getObjectByName('Card_Right') ?? null
+
+    saveScale(crystalBodyMesh)
+    saveScale(ringOuter)
+    saveScale(plus1)
+    saveScale(plus2)
+    saveScale(cardLeft)
+    saveScale(cardRight)
+
+    // Initialize visibility cleanly to current stage (no flash of Stage 5 on load)
+    const setFactorImmediate = (obj: THREE.Object3D | null, factor: number) => {
+      if (!obj) return
+      const b = baseScales.get(obj)
+      if (!b) return
+      obj.scale.set(b.x * factor, b.y * factor, b.z * factor)
+    }
+    const s0 = props.stage
+    setFactorImmediate(ringOuter, s0 >= 2 ? 1 : 0.0001)
+    setFactorImmediate(plus1, s0 >= 3 ? 1 : 0.0001)
+    setFactorImmediate(plus2, s0 >= 3 ? 1 : 0.0001)
+    shards.forEach((sh) => setFactorImmediate(sh, s0 >= 3 ? 1 : 0.0001))
+    setFactorImmediate(cardLeft, s0 >= 4 ? 1 : 0.0001)
+    setFactorImmediate(cardRight, s0 >= 4 ? 1 : 0.0001)
+    if (sparkGroup) sparkGroup.scale.setScalar(s0 >= 4 ? 1 : 0.0001)
+    if (crownRingMesh) crownRingMesh.scale.setScalar(s0 >= 5 ? 1 : 0.0001)
 
     isReady.value = true
   } catch {
@@ -258,11 +352,71 @@ onMounted(async () => {
   })
   resizeObserver.observe(el)
 
+  // Current smooth evolution factors
+  let curCrystalMul = 0.88
+  let curRingOuter = props.stage >= 2 ? 1 : 0
+  let curPlus = props.stage >= 3 ? 1 : 0
+  let curCards = props.stage >= 4 ? 1 : 0
+  let curSparks = props.stage >= 4 ? 1 : 0
+  let curCrown = props.stage >= 5 ? 1 : 0
+
+  const applyScaleMul = (obj: THREE.Object3D | null, mul: number) => {
+    if (!obj) return
+    const b = baseScales.get(obj)
+    if (!b) return
+    const safe = Math.max(0.0001, mul)
+    obj.scale.set(b.x * safe, b.y * safe, b.z * safe)
+    obj.visible = mul > 0.015
+  }
+
   const clock = new THREE.Clock()
   function animate() {
     if (disposed) return
     rafId = window.requestAnimationFrame(animate)
     const t = clock.getElapsedTime()
+    const st = props.stage
+
+    // Target evolution state per stage 1..5
+    const tCrystal = [0.88, 0.95, 1.0, 1.04, 1.08][st - 1] ?? 0.88
+    const tRingOuter = st >= 2 ? 1 : 0
+    const tPlus = st >= 3 ? 1 : 0
+    const tCards = st >= 4 ? 1 : 0
+    const tSparks = st >= 4 ? 1 : 0
+    const tCrown = st >= 5 ? 1 : 0
+    const tRim = st >= 3 ? (st >= 5 ? 2.2 : 1.9) : 1.4
+    const tCoreEm = st >= 5 ? 0.9 : st >= 2 ? 0.54 : 0.38
+
+    const alpha = prefersReduced ? 1 : 0.09
+    curCrystalMul = lerpScalar(curCrystalMul, tCrystal, alpha)
+    curRingOuter = lerpScalar(curRingOuter, tRingOuter, alpha)
+    curPlus = lerpScalar(curPlus, tPlus, alpha)
+    curCards = lerpScalar(curCards, tCards, alpha)
+    curSparks = lerpScalar(curSparks, tSparks, alpha)
+    curCrown = lerpScalar(curCrown, tCrown, alpha)
+
+    applyScaleMul(crystalBodyMesh, curCrystalMul)
+    applyScaleMul(ringOuter, curRingOuter)
+    applyScaleMul(plus1, curPlus)
+    applyScaleMul(plus2, curPlus)
+    shards.forEach((sh) => applyScaleMul(sh, curPlus))
+    applyScaleMul(cardLeft, curCards)
+    applyScaleMul(cardRight, curCards)
+
+    if (sparkGroup) {
+      const s = Math.max(0.0001, curSparks)
+      sparkGroup.scale.setScalar(s)
+      sparkGroup.visible = curSparks > 0.015
+    }
+    if (crownRingMesh) {
+      const s = Math.max(0.0001, curCrown)
+      crownRingMesh.scale.setScalar(s)
+      crownRingMesh.visible = curCrown > 0.015
+    }
+
+    rim.intensity = lerpScalar(rim.intensity, tRim, alpha)
+    if (crystalCoreMat) {
+      crystalCoreMat.emissiveIntensity = lerpScalar(crystalCoreMat.emissiveIntensity, tCoreEm, alpha)
+    }
 
     if (!prefersReduced) {
       spinBoost *= 0.92
@@ -286,6 +440,14 @@ onMounted(async () => {
       }
       if (cardLeft) cardLeft.position.y = -0.1 + Math.sin(t * 1.2 + 0.7) * 0.09
       if (cardRight) cardRight.position.y = 0.08 + Math.cos(t * 1.15) * 0.09
+      if (sparkGroup) {
+        sparkGroup.rotation.y = -t * 0.42
+        sparkGroup.rotation.x = Math.sin(t * 0.6) * 0.12
+      }
+      if (crownRingMesh) {
+        crownRingMesh.rotation.z = t * 0.28
+        crownRingMesh.rotation.x = Math.PI * 0.46 + Math.sin(t * 0.9) * 0.06
+      }
     }
 
     root.rotation.y = rotY
@@ -304,6 +466,10 @@ onUnmounted(() => {
   shadowMesh?.geometry.dispose()
   shadowMesh?.material.dispose()
   shadowTex?.dispose()
+  sparkGeom?.dispose()
+  sparkMat?.dispose()
+  crownRingMesh?.geometry.dispose()
+  crownRingMesh?.material.dispose()
   clonedRoot?.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       const mat = obj.material

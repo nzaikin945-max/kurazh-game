@@ -28,6 +28,7 @@ const emit = defineEmits<{
       :side="card.companion"
       :line="card.companionLine"
       :card-id="card.id"
+      :stage="card.stage"
     />
 
     <!-- Bottom Thumb Controls -->

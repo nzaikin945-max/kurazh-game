@@ -27,28 +27,13 @@ function isUnlocked(id: StageId): boolean {
 <template>
   <section class="flex flex-1 flex-col justify-between gap-6 bg-sims-mint px-4 pb-6 pt-5">
     <div>
-      <div class="flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <h1 class="text-2xl font-bold leading-tight text-sims-ink">
-            {{ userName ? `Свидание, ${userName}` : 'Выберите стадию' }}
-          </h1>
-          <p class="mt-0.5 text-sm text-sims-muted">
-            Один телефон на двоих
-          </p>
-        </div>
-
-        <div class="flex shrink-0 -space-x-2">
-          <img
-            :src="`${base}characters/he.webp`"
-            alt="Макс"
-            class="h-12 w-12 rounded-full border-2 border-sims-white bg-sims-soft object-cover object-top"
-          />
-          <img
-            :src="`${base}characters/she.webp`"
-            alt="Лия"
-            class="h-12 w-12 rounded-full border-2 border-sims-white bg-sims-soft object-cover object-top"
-          />
-        </div>
+      <div class="min-w-0">
+        <h1 class="text-2xl font-bold leading-tight text-sims-ink">
+          {{ userName ? `Свидание, ${userName}` : 'Выберите стадию' }}
+        </h1>
+        <p class="mt-0.5 text-sm text-sims-muted">
+          Один телефон на двоих
+        </p>
       </div>
 
       <div class="mt-4">
@@ -72,7 +57,7 @@ function isUnlocked(id: StageId): boolean {
         >
           <div class="flex min-w-0 items-center gap-3">
             <img
-              :src="`${base}renders/mood-${stage.id}.webp`"
+              :src="`${base}renders/mood-${stage.id}.webp?v=2`"
               :alt="stage.title"
               class="h-10 w-10 shrink-0 rounded-xl bg-sims-mint object-contain p-1"
             />

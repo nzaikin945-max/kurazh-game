@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Quote } from 'lucide-vue-next'
 import { APP_NAME } from '@/config/brand'
-import { FOUNDER_BIO } from '@/data/landing'
+import { ALEXANDER_PRINCIPLES, FOUNDER_BIO } from '@/data/landing'
 
 const base = import.meta.env.BASE_URL
 const portraitImg = `${base}founder/alex-portrait.jpg`
@@ -88,6 +88,38 @@ const editorialImg = `${base}founder/alex-editorial.jpg`
               </p>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Authentic principles distilled from Alexander's Telegram channel -->
+      <div class="mt-14 border-t border-sims-line pt-12">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="font-mono text-xs font-semibold text-sims-green-ink">
+              Из тетрадок Саши
+            </p>
+            <h3 class="mt-1.5 text-2xl font-bold text-sims-ink sm:text-[28px]">
+              Четыре правила <span class="font-serif-italic font-semibold text-sims-green">живого вечера</span>
+            </h3>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <article
+            v-for="item in ALEXANDER_PRINCIPLES"
+            :key="item.code"
+            class="rounded-2xl border border-sims-line bg-sims-mint p-5 transition-transform duration-200 ease-out hover:-translate-y-0.5"
+          >
+            <span class="font-mono text-xs font-semibold text-sims-green-ink">
+              {{ item.code }}
+            </span>
+            <h4 class="mt-2 text-base font-bold leading-snug text-sims-ink">
+              {{ item.title }}
+            </h4>
+            <p class="mt-2 text-sm leading-relaxed text-sims-muted">
+              {{ item.text }}
+            </p>
+          </article>
         </div>
       </div>
     </div>

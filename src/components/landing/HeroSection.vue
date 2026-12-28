@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ArrowRight, Check } from 'lucide-vue-next'
 import SimsCrystal3D from '@/components/three/SimsCrystal3D.vue'
 import SimsMetersHud from '@/components/shared/SimsMetersHud.vue'
@@ -10,10 +10,22 @@ import type { FloatFx, StageId } from '@/types/game'
 const appUrl = `${import.meta.env.BASE_URL}app/`
 const cardPool = ALL_CARDS.slice(0, 6)
 const cardIdx = ref(0)
-const sympathy = ref(24)
+const STAGE_STEPS = [18, 40, 62, 82, 100] as const
+const EVOLUTION_LABELS: Record<StageId, string> = {
+  1: 'Уровень 1/5 · Кристалл',
+  2: 'Уровень 2/5 · Вторая орбита',
+  3: 'Уровень 3/5 · Знаки + и грани',
+  4: 'Уровень 4/5 · Карты и искры',
+  5: 'Уровень 5/5 · Полный заряд',
+}
+const stageStepIdx = ref(0)
+const sympathy = ref<number>(STAGE_STEPS[0])
 const pulseKey = ref(0)
 const fx = ref<FloatFx[]>([])
 let fxSeq = 1
+
+const activeStage = computed<StageId>(() => (stageStepIdx.value + 1) as StageId)
+const evolutionLabel = computed(() => EVOLUTION_LABELS[activeStage.value])
 
 function pushFx(label: string) {
   const id = fxSeq++
@@ -23,20 +35,18 @@ function pushFx(label: string) {
   }, 1050)
 }
 
-function handleTryAction() {
-  const gain = cardPool[cardIdx.value].contactGain ?? 10
-  sympathy.value = sympathy.value + gain > 100 ? 24 : sympathy.value + gain
+function advanceLevel() {
+  const next = (stageStepIdx.value + 1) % STAGE_STEPS.length
+  const prevSymp = sympathy.value
+  stageStepIdx.value = next
+  sympathy.value = STAGE_STEPS[next]
   pulseKey.value++
-  pushFx(`++ ${gain}`)
+  pushFx(next === 0 ? 'Сначала' : `++ ${sympathy.value - prevSymp}%`)
   cardIdx.value = (cardIdx.value + 1) % cardPool.length
 }
 
-function currentStage(): StageId {
-  if (sympathy.value >= 84) return 5
-  if (sympathy.value >= 66) return 4
-  if (sympathy.value >= 48) return 3
-  if (sympathy.value >= 32) return 2
-  return 1
+function handleTryAction() {
+  advanceLevel()
 }
 </script>
 
@@ -79,11 +89,23 @@ function currentStage(): StageId {
         <!-- Right Interactive 3D Crystal + Live Bar + One Action Card -->
         <div class="min-w-0 lg:col-span-6">
           <div class="rounded-[28px] border border-sims-line bg-sims-white p-4 shadow-sims sm:p-6">
-            <SimsCrystal3D :pulse-key="pulseKey" />
+            <SimsCrystal3D :pulse-key="pulseKey" :stage="activeStage" :sympathy="sympathy" />
 
-            <div class="mt-2">
-              <SimsMetersHud :sympathy="sympathy" :stage="currentStage()" :fx="fx" />
-            </div>
+            <p
+              class="mt-1 text-center font-mono text-[11px] font-semibold text-sims-green-ink"
+              aria-live="polite"
+            >
+              {{ evolutionLabel }}
+            </p>
+
+            <button
+              type="button"
+              class="mt-2 block w-full cursor-pointer rounded-2xl text-left transition-transform duration-150 active:scale-[0.99]"
+              aria-label="Повысить уровень кристалла"
+              @click="advanceLevel"
+            >
+              <SimsMetersHud :sympathy="sympathy" :stage="activeStage" :fx="fx" />
+            </button>
 
             <div
               :key="cardPool[cardIdx].id"
