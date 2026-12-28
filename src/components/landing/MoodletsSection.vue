@@ -1,24 +1,57 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, reactive, ref, watch } from 'vue'
 import gsap from 'gsap'
+import { ArrowRight, RefreshCw } from 'lucide-vue-next'
 import PlumbobDiamond from '@/components/shared/PlumbobDiamond.vue'
-import { getCardById } from '@/data/cards'
+import { getCardsByStage } from '@/data/cards'
 import { STAGES } from '@/data/stages'
 import { ROLE_SHORT_LABELS } from '@/types/game'
 
 const base = import.meta.env.BASE_URL
+const appUrl = `${base}app/`
 const sliderRaw = ref(1)
 const smoothLevel = ref(1)
+const watermarkRef = ref<HTMLElement | null>(null)
+const cardIdxByStage = reactive<Record<number, number>>({
+  1: 0,
+  2: 1,
+  3: 2,
+  4: 2,
+  5: 4,
+})
+
 let smoothTween: gsap.core.Tween | null = null
 let rawTween: gsap.core.Tween | null = null
 
-const stageCards = STAGES.map((stage) => ({
+const stageDecks = STAGES.map((stage) => ({
   stage,
-  card: getCardById(stage.sampleCardId),
+  cards: getCardsByStage(stage.id),
 }))
 
 const activeStageIndex = computed(() => Math.min(5, Math.max(1, Math.round(smoothLevel.value))))
 const activeStage = computed(() => STAGES[activeStageIndex.value - 1] ?? STAGES[0])
+
+function getActiveCard(stageId: number) {
+  const deck = stageDecks[stageId - 1]?.cards ?? []
+  const idx = cardIdxByStage[stageId] ?? 0
+  return deck[idx % Math.max(1, deck.length)] ?? deck[0]
+}
+
+function nextStageCard(stageId: number) {
+  const deck = stageDecks[stageId - 1]?.cards ?? []
+  if (deck.length <= 1) return
+  cardIdxByStage[stageId] = ((cardIdxByStage[stageId] ?? 0) + 1) % deck.length
+}
+
+watch(activeStageIndex, () => {
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  if (reduced || !watermarkRef.value) return
+  gsap.fromTo(
+    watermarkRef.value,
+    { opacity: 0.04, y: 12, scale: 0.96 },
+    { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'power2.out', overwrite: true },
+  )
+})
 
 function parseHex(hex: string): [number, number, number] {
   const n = parseInt(hex.replace('#', ''), 16)
@@ -84,47 +117,59 @@ onUnmounted(() => {
 
 <template>
   <section id="stages" class="relative overflow-hidden border-y border-sims-line py-16 sm:py-24" :style="sectionStyle">
+    <!-- Giant editorial background numeral (like Malinka's watermark) -->
+    <span
+      ref="watermarkRef"
+      class="pointer-events-none absolute -bottom-10 right-4 select-none font-serif-italic text-[170px] font-semibold leading-none text-sims-green/[0.08] sm:-bottom-12 sm:right-8 sm:text-[240px] lg:text-[310px]"
+      aria-hidden="true"
+    >
+      {{ activeStage.code }}
+    </span>
+
     <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <!-- Left Slider + Locked-Height Stage Heading -->
-        <div class="lg:col-span-6">
+        <div class="min-w-0 lg:col-span-6">
           <div class="flex items-center justify-between gap-4">
             <div class="grid min-w-0 flex-1">
               <div
-                v-for="item in stageCards"
+                v-for="item in stageDecks"
                 :key="item.stage.id"
                 class="col-start-1 row-start-1"
                 :class="activeStage.id === item.stage.id ? 'opacity-100' : 'invisible pointer-events-none select-none'"
                 :aria-hidden="activeStage.id !== item.stage.id"
               >
-                <p class="font-mono text-xs font-semibold text-sims-green-ink">
-                  Стадия {{ item.stage.code }} / 05
-                </p>
-                <h2 class="mt-2 text-2xl font-bold leading-tight text-sims-ink sm:text-3xl lg:text-[40px]">
+                <div class="inline-flex items-center gap-2 rounded-full border border-sims-line bg-sims-white/90 px-3 py-1 shadow-sm">
+                  <PlumbobDiamond :stage="item.stage.id" size="sm" />
+                  <span class="font-mono text-xs font-semibold text-sims-green-ink">
+                    {{ item.stage.code }} / 05 · {{ item.stage.moodLabel }}
+                  </span>
+                </div>
+                <h2 class="mt-3 text-3xl font-bold leading-tight text-sims-ink sm:text-[40px] lg:text-[46px]">
                   {{ item.stage.title }}
                 </h2>
-                <p class="mt-2 max-w-md text-sm leading-relaxed text-sims-muted sm:text-base">
+                <p class="mt-2.5 max-w-md text-sm leading-relaxed text-sims-muted sm:text-base">
                   {{ item.stage.subtitle }}
                 </p>
               </div>
             </div>
 
-            <!-- Mobile / Tablet 3D Stage Sculpture Tile -->
-            <div class="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border border-sims-line bg-sims-white p-2 shadow-sims sm:h-28 sm:w-28 lg:hidden">
+            <!-- Mobile / Tablet 3D Stage Pedestal -->
+            <div class="grid h-24 w-24 shrink-0 place-items-center rounded-full border border-sims-line bg-sims-white/95 p-3 shadow-sims sm:h-28 sm:w-28 lg:hidden">
               <img
                 v-for="s in STAGES"
                 :key="s.id"
                 :src="`${base}renders/mood-${s.id}.webp`"
                 :alt="s.title"
                 decoding="async"
-                class="col-start-1 row-start-1 h-full w-full object-contain transition-[opacity,transform] duration-150 ease-out"
+                class="col-start-1 row-start-1 h-full w-full object-contain transition-[opacity,transform] duration-200 ease-out"
                 :class="activeStage.id === s.id ? 'scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0'"
               />
             </div>
           </div>
 
           <!-- Smooth Continuous Slider ("крутилка") -->
-          <div class="mt-7 w-full">
+          <div class="mt-8 w-full">
             <input
               :value="sliderRaw"
               type="range"
@@ -142,17 +187,17 @@ onUnmounted(() => {
                 v-for="s in STAGES"
                 :key="s.id"
                 type="button"
-                class="flex min-h-[48px] cursor-pointer flex-col items-center justify-center rounded-2xl border px-1 py-1.5 text-center transition-colors duration-150"
+                class="flex min-h-[52px] cursor-pointer flex-col items-center justify-center rounded-2xl border px-1 py-1.5 text-center transition-[background-color,border-color,color,transform,box-shadow] duration-150"
                 :class="
                   activeStageIndex === s.id
-                    ? 'border-sims-green bg-sims-green text-sims-white'
-                    : 'border-sims-line bg-sims-white text-sims-ink hover:border-sims-green/50'
+                    ? 'border-sims-green bg-sims-green text-sims-white shadow-sm'
+                    : 'border-sims-line bg-sims-white/95 text-sims-ink hover:border-sims-green/60 hover:-translate-y-0.5'
                 "
                 @click="selectStage(s.id)"
               >
                 <span
                   class="font-mono text-[10px] font-semibold"
-                  :class="activeStageIndex === s.id ? 'text-white/90' : 'text-sims-green-ink'"
+                  :class="activeStageIndex === s.id ? 'text-white' : 'text-sims-green-ink'"
                 >
                   {{ s.code }}
                 </span>
@@ -162,51 +207,92 @@ onUnmounted(() => {
               </button>
             </div>
           </div>
+
+          <div class="mt-6 hidden items-center gap-4 lg:flex">
+            <a
+              :href="appUrl"
+              class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-sims-green-ink transition-colors hover:text-sims-ink"
+            >
+              <span>Попробовать первую стадию в игре</span>
+              <ArrowRight class="h-4 w-4" />
+            </a>
+          </div>
         </div>
 
-        <!-- Right Desktop 3D Sculpture + Height-Locked Sample Card -->
-        <div class="flex flex-col items-center justify-center gap-5 lg:col-span-6 lg:flex-row lg:items-center lg:justify-end lg:gap-6">
-          <div class="hidden shrink-0 place-items-center lg:grid lg:h-56 lg:w-56">
+        <!-- Right Gallery Pedestal + Tactile Stacked Deck Card -->
+        <div class="flex flex-col items-center justify-center gap-6 lg:col-span-6 lg:flex-row lg:items-center lg:justify-end lg:gap-5">
+          <!-- Desktop 3D Sculpture Pedestal -->
+          <div class="relative hidden shrink-0 place-items-center lg:grid lg:h-56 lg:w-56">
+            <div class="absolute inset-2 rounded-full border border-sims-line/90 bg-sims-white/75 shadow-sims backdrop-blur-[2px]"></div>
             <img
               v-for="s in STAGES"
               :key="s.id"
               :src="`${base}renders/mood-${s.id}.webp`"
               :alt="s.title"
               decoding="async"
-              class="col-start-1 row-start-1 h-full w-full object-contain transition-[opacity,transform] duration-150 ease-out"
+              class="relative z-10 col-start-1 row-start-1 h-[84%] w-[84%] object-contain drop-shadow-[0_14px_22px_rgba(15,31,23,0.14)] transition-[opacity,transform] duration-200 ease-out"
               :class="activeStage.id === s.id ? 'scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0'"
             />
           </div>
 
-          <div class="grid w-full max-w-[380px] rounded-[24px] border border-sims-line bg-sims-white p-6 shadow-sims">
+          <!-- Tactile Stacked-Deck Sample Card (0px height jump across all 5 stages) -->
+          <div class="relative w-full max-w-[380px] py-2">
+            <!-- Decorative stacked cards peeking behind -->
             <div
-              v-for="item in stageCards"
-              :key="item.stage.id"
-              class="col-start-1 row-start-1 flex flex-col"
-              :class="activeStage.id === item.stage.id ? 'opacity-100' : 'invisible pointer-events-none select-none'"
-              :aria-hidden="activeStage.id !== item.stage.id"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-sims-soft px-3 py-1 text-xs font-semibold text-sims-green-ink">
-                  <PlumbobDiamond :stage="item.stage.id" size="sm" />
-                  <span>{{ ROLE_SHORT_LABELS[item.card.role] }}</span>
-                </span>
-                <span class="font-mono text-xs text-sims-dim">
-                  +{{ item.card.contactGain }}
-                </span>
-              </div>
+              class="pointer-events-none absolute inset-x-3 bottom-0 top-4 -rotate-3 rounded-[24px] border border-sims-line bg-sims-soft/90"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="pointer-events-none absolute inset-x-1.5 bottom-1 top-3 rotate-2 rounded-[24px] border border-sims-line bg-sims-white/90 shadow-sm"
+              aria-hidden="true"
+            ></div>
 
-              <h3 class="mt-4 text-xl font-bold text-sims-ink">
-                {{ item.card.title }}
-              </h3>
-              <p class="mt-2 text-sm leading-relaxed text-sims-muted">
-                {{ item.card.prompt }}
-              </p>
+            <div class="relative grid overflow-hidden rounded-[24px] border border-sims-line bg-sims-white shadow-sims">
+              <div class="h-1.5 w-full bg-gradient-to-r from-sims-emerald to-sims-green"></div>
+              <div class="grid p-6">
+                <div
+                  v-for="item in stageDecks"
+                  :key="item.stage.id"
+                  class="col-start-1 row-start-1 flex flex-col"
+                  :class="activeStage.id === item.stage.id ? 'opacity-100' : 'invisible pointer-events-none select-none'"
+                  :aria-hidden="activeStage.id !== item.stage.id"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-sims-soft px-3 py-1 text-xs font-semibold text-sims-green-ink">
+                      <PlumbobDiamond :stage="item.stage.id" size="sm" />
+                      <span>{{ ROLE_SHORT_LABELS[getActiveCard(item.stage.id).role] }}</span>
+                    </span>
+                    <span class="font-mono text-xs font-semibold text-sims-dim">
+                      +{{ getActiveCard(item.stage.id).contactGain }}
+                    </span>
+                  </div>
 
-              <div class="mt-auto pt-5">
-                <p class="rounded-xl bg-sims-mint px-3.5 py-2.5 text-xs text-sims-muted">
-                  {{ item.stage.isFree ? 'Открыто бесплатно' : 'В полной колоде' }}
-                </p>
+                  <div
+                    :key="getActiveCard(item.stage.id).id"
+                    class="animate-card-stack-settle mt-4 flex-1"
+                  >
+                    <h3 class="text-xl font-bold leading-snug text-sims-ink">
+                      {{ getActiveCard(item.stage.id).title }}
+                    </h3>
+                    <p class="mt-2.5 min-h-[72px] text-sm leading-relaxed text-sims-muted">
+                      {{ getActiveCard(item.stage.id).prompt }}
+                    </p>
+                  </div>
+
+                  <div class="mt-auto flex items-center justify-between gap-3 border-t border-sims-line pt-4">
+                    <span class="text-xs font-semibold text-sims-green-ink">
+                      {{ item.stage.isFree ? 'Открыто бесплатно' : 'В полной колоде' }}
+                    </span>
+                    <button
+                      type="button"
+                      class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-sims-line bg-sims-mint px-3.5 text-xs font-semibold text-sims-ink transition-colors hover:border-sims-green hover:text-sims-green-ink"
+                      @click="nextStageCard(item.stage.id)"
+                    >
+                      <RefreshCw class="h-3.5 w-3.5" />
+                      <span>Другая карта</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

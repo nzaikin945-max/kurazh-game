@@ -1,20 +1,27 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { ArrowRight, Check, SkipForward } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { ArrowRight, Check, MessageCircle, SkipForward } from 'lucide-vue-next'
 import InteractiveCard from '@/components/shared/InteractiveCard.vue'
 import SimsMetersHud from '@/components/shared/SimsMetersHud.vue'
 import { BRAND } from '@/config/brand'
 import { DEMO_CARDS } from '@/data/cards'
-import type { FloatFx, StageId } from '@/types/game'
+import { COMPANION_PROFILES } from '@/data/landing'
+import type { ActiveSide, FloatFx, StageId } from '@/types/game'
 
 const base = import.meta.env.BASE_URL
-const appUrl = `${import.meta.env.BASE_URL}app/`
+const appUrl = `${base}app/`
 const activeIdx = ref(0)
 const sympathy = ref(32)
 const fx = ref<FloatFx[]>([])
 let fxSeq = 1
 
 const activeCard = computed(() => DEMO_CARDS[activeIdx.value].card)
+const activeSpeaker = ref<ActiveSide>(activeCard.value.companion)
+
+watch(activeIdx, () => {
+  activeSpeaker.value = activeCard.value.companion
+})
+
 const currentStage = computed<StageId>(() => {
   if (sympathy.value >= 84) return 5
   if (sympathy.value >= 66) return 4
@@ -22,6 +29,16 @@ const currentStage = computed<StageId>(() => {
   if (sympathy.value >= 32) return 2
   return 1
 })
+
+const speakerProfile = computed(
+  () => COMPANION_PROFILES.find((p) => p.side === activeSpeaker.value) ?? COMPANION_PROFILES[0],
+)
+
+const speakerLine = computed(() =>
+  activeSpeaker.value === activeCard.value.companion
+    ? activeCard.value.companionLine
+    : speakerProfile.value.greeting,
+)
 
 function pushFx(label: string) {
   const id = fxSeq++
@@ -45,40 +62,78 @@ function handleSkip() {
 
 <template>
   <section id="demo" class="bg-sims-white py-16 sm:py-24">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-      <div class="grid items-center gap-10 lg:grid-cols-12">
-        <!-- Left Intro + Max & Liya Duo -->
-        <div class="lg:col-span-5">
-          <h2 class="text-3xl font-bold leading-tight text-sims-ink sm:text-[38px]">
-            Попробуйте прямо сейчас
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        <!-- Left Intro + Large Interactive Max & Liya Characters -->
+        <div class="min-w-0 lg:col-span-5">
+          <h2 class="text-3xl font-bold leading-tight text-sims-ink sm:text-[40px]">
+            Попробуйте <span class="font-serif-italic font-semibold text-sims-green">прямо сейчас</span>
           </h2>
           <p class="mt-3 text-base leading-relaxed text-sims-muted">
-            Макс и Лия подсказывают в нужный момент, а шкала симпатии растёт после каждого хода.
+            Нажмите на Макса или Лию — они выйдут вперёд и подскажут живой ход для текущей карты.
           </p>
 
-          <div class="mt-6 flex items-center gap-4">
-            <div class="flex items-center gap-3 rounded-2xl border border-sims-line bg-sims-mint px-3.5 py-2.5">
-              <img
-                :src="`${base}characters/he.webp`"
-                alt="Макс"
-                decoding="async"
-                class="h-12 w-12 rounded-full bg-sims-white object-cover object-top ring-1 ring-sims-line"
-              />
-              <span class="text-sm font-bold text-sims-ink">Макс</span>
-            </div>
+          <!-- Big Living Companion Cards -->
+          <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+            <button
+              v-for="person in COMPANION_PROFILES"
+              :key="person.side"
+              type="button"
+              class="group relative flex cursor-pointer flex-col overflow-hidden rounded-[24px] border text-left transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out"
+              :class="
+                activeSpeaker === person.side
+                  ? 'border-sims-green bg-sims-soft shadow-sims -translate-y-1'
+                  : 'border-sims-line bg-sims-mint/80 hover:border-sims-green/50 hover:bg-sims-soft/60'
+              "
+              :aria-pressed="activeSpeaker === person.side"
+              @click="activeSpeaker = person.side"
+            >
+              <div class="relative flex h-44 w-full items-end justify-center overflow-hidden px-2 pt-3 sm:h-52">
+                <img
+                  :src="`${base}characters/${person.side}${activeSpeaker === person.side ? '-talk' : ''}.webp`"
+                  :alt="person.name"
+                  decoding="async"
+                  class="h-full w-auto max-w-none object-contain object-bottom transition-transform duration-300 ease-out"
+                  :class="
+                    activeSpeaker === person.side
+                      ? 'animate-talk-gesture scale-[1.03]'
+                      : 'group-hover:scale-[1.04]'
+                  "
+                />
+                <span
+                  v-if="activeSpeaker === person.side"
+                  class="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-sims-green text-sims-white shadow-sm"
+                  aria-hidden="true"
+                >
+                  <MessageCircle class="h-3.5 w-3.5" />
+                </span>
+              </div>
 
-            <div class="flex items-center gap-3 rounded-2xl border border-sims-line bg-sims-mint px-3.5 py-2.5">
-              <img
-                :src="`${base}characters/she.webp`"
-                alt="Лия"
-                decoding="async"
-                class="h-12 w-12 rounded-full bg-sims-white object-cover object-top ring-1 ring-sims-line"
-              />
-              <span class="text-sm font-bold text-sims-ink">Лия</span>
-            </div>
+              <div class="border-t border-sims-line bg-sims-white px-3.5 py-2.5">
+                <p class="text-sm font-bold text-sims-ink">{{ person.name }}</p>
+                <p class="text-xs font-semibold text-sims-green-ink">{{ person.role }}</p>
+              </div>
+            </button>
           </div>
 
-          <div class="mt-6 flex flex-wrap gap-2">
+          <!-- Animated Speech Bubble from the active companion -->
+          <div
+            :key="`${activeSpeaker}-${activeCard.id}`"
+            class="animate-bubble-pop relative mt-4 rounded-2xl border border-sims-line bg-sims-mint p-4 shadow-sm"
+          >
+            <div class="flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-sims-emerald" aria-hidden="true"></span>
+              <span class="text-xs font-bold text-sims-green-ink">
+                {{ speakerProfile.name }} подсказывает
+              </span>
+            </div>
+            <p class="mt-1.5 text-sm leading-relaxed text-sims-ink">
+              «{{ speakerLine }}»
+            </p>
+          </div>
+
+          <!-- Mode tabs -->
+          <div class="mt-5 flex flex-wrap gap-2">
             <button
               v-for="(item, idx) in DEMO_CARDS"
               :key="item.id"
@@ -97,12 +152,11 @@ function handleSkip() {
         </div>
 
         <!-- Right Interactive Card -->
-        <div class="space-y-4 lg:col-span-7">
+        <div class="min-w-0 space-y-4 lg:col-span-7 lg:pt-4">
           <SimsMetersHud :sympathy="sympathy" :stage="currentStage" :fx="fx" />
 
           <InteractiveCard
             :card="activeCard"
-            show-inline-helper
             @timer-complete="() => pushFx('Готово')"
           />
 

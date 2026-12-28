@@ -28,6 +28,7 @@ export default {
       },
       fontFamily: {
         sans: ['"Manrope"', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {

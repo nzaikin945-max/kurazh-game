@@ -26,7 +26,7 @@ const sizeClass = computed(() => {
     viewBox="0 0 36 48"
     fill="none"
     class="shrink-0"
-    :class="[sizeClass, bob ? 'animate-float-gentle' : '']"
+    :class="sizeClass"
     aria-hidden="true"
   >
     <path d="M18 2L33 24L18 46L3 24L18 2Z" fill="#16A34A" />

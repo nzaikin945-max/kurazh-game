@@ -18,13 +18,20 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="relative flex flex-1 flex-col justify-between gap-5 overflow-x-clip bg-sims-mint px-4 pb-6 pt-5">
+  <section class="relative flex flex-1 flex-col justify-between gap-3 overflow-x-clip bg-sims-mint px-4 pb-6 pt-4">
     <div class="my-auto">
       <InteractiveCard :card="card" @timer-complete="emit('timerComplete')" />
     </div>
 
+    <!-- In-flow peeking companion strip guarantees zero overlap with card buttons on any viewport height -->
+    <CompanionPeekHelper
+      :side="card.companion"
+      :line="card.companionLine"
+      :card-id="card.id"
+    />
+
     <!-- Bottom Thumb Controls -->
-    <div class="flex items-center gap-2">
+    <div class="relative z-10 flex items-center gap-2">
       <button
         type="button"
         class="inline-flex h-[52px] w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-sims-line bg-sims-white text-sims-muted transition-colors hover:text-sims-ink disabled:opacity-35"
@@ -53,12 +60,5 @@ const emit = defineEmits<{
         <span>Сделали ++</span>
       </button>
     </div>
-
-    <!-- Right-edge peeking character helper (Макс / Лия) -->
-    <CompanionPeekHelper
-      :side="card.companion"
-      :line="card.companionLine"
-      :card-id="card.id"
-    />
   </section>
 </template>

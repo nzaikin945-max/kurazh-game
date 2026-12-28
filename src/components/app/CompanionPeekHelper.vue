@@ -11,14 +11,60 @@ const props = defineProps<{
 }>()
 
 const isOpen = ref(false)
+const revealedText = ref('')
+let typeTimer: number | null = null
+
 const base = import.meta.env.BASE_URL
 const info = computed(() => BRAND.companions[props.side])
-const portraitUrl = computed(() => `${base}characters/${props.side}.webp`)
+const peekUrl = computed(() => `${base}characters/${props.side}-peek.webp`)
+const talkUrl = computed(() => `${base}characters/${props.side}-talk.webp`)
+
+function stopTyping() {
+  if (typeTimer !== null) {
+    window.clearInterval(typeTimer)
+    typeTimer = null
+  }
+}
+
+function startReveal() {
+  stopTyping()
+  const full = props.line
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  if (reduced) {
+    revealedText.value = full
+    return
+  }
+  const words = full.split(' ')
+  let i = 1
+  revealedText.value = words[0] ?? ''
+  typeTimer = window.setInterval(() => {
+    i += 1
+    if (i >= words.length) {
+      revealedText.value = full
+      stopTyping()
+      return
+    }
+    revealedText.value = words.slice(0, i).join(' ')
+  }, 65)
+}
+
+watch(isOpen, (open) => {
+  if (open) startReveal()
+  else stopTyping()
+})
+
+watch(
+  () => props.line,
+  () => {
+    if (isOpen.value) startReveal()
+  },
+)
 
 watch(
   () => props.cardId,
   () => {
     isOpen.value = false
+    stopTyping()
   },
 )
 
@@ -27,10 +73,46 @@ function onKeyDown(e: KeyboardEvent) {
 }
 
 onMounted(() => window.addEventListener('keydown', onKeyDown))
-onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
+onUnmounted(() => {
+  stopTyping()
+  window.removeEventListener('keydown', onKeyDown)
+})
 </script>
 
 <template>
+  <!-- In-flow right-edge peeking strip: physically reserves space above bottom buttons so zero overlap with InteractiveCard -->
+  <div class="relative -mr-4 -mb-1 flex min-h-[104px] items-end justify-end">
+    <!-- Subtle vertical wall shadow on the right edge when peeking -->
+    <div
+      v-show="!isOpen"
+      class="pointer-events-none absolute bottom-0 right-0 z-10 h-28 w-2.5 bg-gradient-to-l from-sims-ink/10 to-transparent"
+      aria-hidden="true"
+    ></div>
+
+    <button
+      type="button"
+      class="group relative z-20 flex min-h-[96px] cursor-pointer items-center justify-end gap-1.5 pl-2 focus-visible:outline-offset-[-2px]"
+      :class="isOpen ? 'pointer-events-none opacity-0' : 'opacity-100'"
+      :aria-hidden="isOpen"
+      :tabindex="isOpen ? -1 : 0"
+      :aria-label="`Открыть подсказку от ${info.name}`"
+      @click="isOpen = true"
+    >
+      <span class="inline-flex items-center gap-1 rounded-full border border-sims-line bg-sims-white px-2.5 py-1.5 text-[11px] font-bold text-sims-green-ink shadow-sims transition-transform duration-200 group-hover:-translate-x-1">
+        <MessageCircle class="h-3.5 w-3.5" />
+        <span>Подсказка</span>
+      </span>
+      <span class="animate-peek-wiggle block h-[108px] w-auto overflow-hidden transition-transform duration-200 ease-out group-hover:-translate-x-1.5 sm:h-[118px]">
+        <img
+          :src="peekUrl"
+          :alt="info.name"
+          decoding="async"
+          class="h-full w-auto max-w-none object-contain object-right-bottom drop-shadow-[-5px_4px_10px_rgba(15,31,23,0.16)]"
+        />
+      </span>
+    </button>
+  </div>
+
   <!-- Scoped backdrop inside Mini App shell -->
   <div
     v-if="isOpen"
@@ -39,31 +121,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
     @click="isOpen = false"
   ></div>
 
-  <!-- Peek state: anchored to right edge of the Mini App shell -->
-  <button
-    v-show="!isOpen"
-    type="button"
-    class="absolute bottom-24 right-0 z-30 flex min-h-[56px] cursor-pointer items-center gap-1 rounded-l-full border border-r-0 border-sims-line bg-sims-white py-1 pl-2.5 pr-0 shadow-sims transition-transform duration-200 hover:-translate-x-1"
-    :aria-label="`Открыть подсказку от ${info.name}`"
-    @click="isOpen = true"
-  >
-    <span class="flex items-center gap-1 rounded-full bg-sims-soft px-2.5 py-1 text-xs font-semibold text-sims-green-ink">
-      <MessageCircle class="h-3.5 w-3.5" />
-      <span>Подсказка</span>
-    </span>
-    <span class="relative -mr-4 h-14 w-14 shrink-0 overflow-hidden">
-      <img
-        :src="portraitUrl"
-        :alt="info.name"
-        decoding="async"
-        class="h-full w-full object-contain object-bottom"
-      />
-    </span>
-  </button>
-
-  <!-- Expanded slide-out drawer anchored inside Mini App shell -->
+  <!-- Stepped-out talking character & animated speech bubble -->
   <div
-    class="absolute bottom-4 right-3 z-50 w-[calc(100%-24px)] max-w-[360px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+    class="absolute bottom-3 right-0 z-50 w-full max-w-[396px] pl-3 pr-1.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
     :class="isOpen ? 'translate-x-0' : 'pointer-events-none translate-x-[112%]'"
     :aria-hidden="!isOpen"
     :inert="!isOpen || undefined"
@@ -71,44 +131,52 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
     aria-modal="true"
     :aria-label="`Подсказка от ${info.name}`"
   >
-    <div class="relative overflow-hidden rounded-[24px] border border-sims-line bg-sims-white p-5 shadow-sims">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <p class="text-sm font-bold text-sims-ink">{{ info.name }}</p>
-          <p class="text-xs font-semibold text-sims-green-ink">{{ info.roleLabel }}</p>
+    <div class="relative flex items-end gap-1.5">
+      <!-- Speech bubble on the left of the stepped-out character -->
+      <div
+        :key="`bubble-${props.cardId}-${isOpen}`"
+        class="relative mb-4 min-w-0 flex-1 rounded-[22px] rounded-br-md border border-sims-line bg-sims-white p-3.5 shadow-sims sm:p-4"
+        :class="isOpen ? 'animate-bubble-pop' : ''"
+      >
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-sims-ink">{{ info.name }}</p>
+            <p class="text-[11px] font-semibold text-sims-green-ink">{{ info.roleLabel }}</p>
+          </div>
+          <button
+            type="button"
+            class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-sims-line text-sims-muted transition-colors hover:text-sims-ink"
+            aria-label="Спрятать подсказку"
+            @click="isOpen = false"
+          >
+            <X class="h-4 w-4" />
+          </button>
         </div>
+
+        <p class="mt-2 min-h-[54px] text-[13px] leading-relaxed text-sims-ink sm:text-sm">
+          <span class="sr-only">{{ line }}</span>
+          <span aria-hidden="true">{{ revealedText }}</span>
+        </p>
+
         <button
           type="button"
-          class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-sims-line text-sims-muted hover:text-sims-ink"
-          aria-label="Скрыть подсказку"
+          class="btn-sims-secondary mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-full text-xs"
           @click="isOpen = false"
         >
-          <X class="h-4 w-4" />
+          Понятно, спрячься
         </button>
       </div>
 
-      <div class="mt-3 flex items-end gap-3">
-        <div class="h-28 w-24 shrink-0 overflow-hidden rounded-2xl border border-sims-line bg-sims-mint">
-          <img
-            :src="portraitUrl"
-            :alt="info.name"
-            decoding="async"
-            class="h-full w-full object-cover object-top"
-          />
-        </div>
-
-        <div class="min-w-0 flex-1 rounded-2xl border border-sims-line bg-sims-mint p-3.5 text-sm leading-relaxed text-sims-ink">
-          {{ line }}
-        </div>
+      <!-- Full waist-up stepped-out talking character gesturing -->
+      <div class="pointer-events-none h-[176px] w-[106px] shrink-0 overflow-visible sm:h-[236px] sm:w-[148px]">
+        <img
+          :src="talkUrl"
+          :alt="info.name"
+          decoding="async"
+          class="h-full w-full object-contain object-bottom drop-shadow-[0_12px_20px_rgba(15,31,23,0.18)]"
+          :class="isOpen ? 'animate-talk-gesture' : ''"
+        />
       </div>
-
-      <button
-        type="button"
-        class="btn-sims-secondary mt-4 inline-flex min-h-[44px] w-full items-center justify-center rounded-full text-xs"
-        @click="isOpen = false"
-      >
-        Понятно, скрыть
-      </button>
     </div>
   </div>
 </template>

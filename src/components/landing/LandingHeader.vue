@@ -8,17 +8,20 @@ import { APP_NAME, BRAND } from '@/config/brand'
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
       <a href="#top" class="inline-flex shrink-0 items-center gap-2.5">
         <PlumbobDiamond :stage="1" size="sm" />
-        <span class="text-lg font-bold tracking-tight text-sims-ink">
+        <span class="font-serif-italic text-[21px] font-semibold leading-none tracking-tight text-sims-ink">
           {{ APP_NAME }}
         </span>
       </a>
 
-      <nav class="hidden items-center gap-8 md:flex" aria-label="Навигация">
+      <nav class="hidden items-center gap-6 md:flex lg:gap-8" aria-label="Навигация">
         <a href="#stages" class="text-sm font-medium text-sims-muted transition-colors hover:text-sims-green">
           Стадии
         </a>
         <a href="#demo" class="text-sm font-medium text-sims-muted transition-colors hover:text-sims-green">
           Как играть
+        </a>
+        <a href="#author" class="text-sm font-medium text-sims-muted transition-colors hover:text-sims-green">
+          Об авторе
         </a>
         <a href="#faq" class="text-sm font-medium text-sims-muted transition-colors hover:text-sims-green">
           Вопросы

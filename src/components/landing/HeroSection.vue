@@ -48,7 +48,7 @@ function currentStage(): StageId {
         <div class="min-w-0 lg:col-span-6">
           <h1 class="text-[36px] font-bold leading-[1.08] tracking-tight text-sims-ink sm:text-[48px] lg:text-[54px]">
             Игра для свидания, где растут
-            <span class="text-sims-green">улыбки и симпатия</span>
+            <span class="font-serif-italic font-semibold text-sims-green">улыбки и симпатия</span>
           </h1>
 
           <p class="mt-5 max-w-lg text-base leading-relaxed text-sims-muted sm:text-[17px]">

@@ -28,6 +28,7 @@ let shadowTex: THREE.CanvasTexture | null = null
 let shadowMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null
 let clonedRoot: THREE.Object3D | null = null
 let rafId = 0
+let resizeRafId = 0
 let resizeObserver: ResizeObserver | null = null
 let disposed = false
 let prefersReduced = false
@@ -194,11 +195,15 @@ onMounted(async () => {
   }
 
   resizeObserver = new ResizeObserver(() => {
-    if (!renderer || !camera || !el) return
-    const w = Math.max(140, Math.round(el.clientWidth))
-    const h = Math.max(140, Math.round(el.clientHeight))
-    renderer.setSize(w, h, false)
-    syncCamera(w, h)
+    if (resizeRafId) window.cancelAnimationFrame(resizeRafId)
+    resizeRafId = window.requestAnimationFrame(() => {
+      resizeRafId = 0
+      if (!renderer || !camera || !el || disposed) return
+      const w = Math.max(140, Math.round(el.clientWidth))
+      const h = Math.max(140, Math.round(el.clientHeight))
+      renderer.setSize(w, h, false)
+      syncCamera(w, h)
+    })
   })
   resizeObserver.observe(el)
 
@@ -243,6 +248,7 @@ onMounted(async () => {
 onUnmounted(() => {
   disposed = true
   window.cancelAnimationFrame(rafId)
+  if (resizeRafId) window.cancelAnimationFrame(resizeRafId)
   resizeObserver?.disconnect()
   shadowMesh?.geometry.dispose()
   shadowMesh?.material.dispose()

@@ -3,6 +3,7 @@ import LandingHeader from '@/components/landing/LandingHeader.vue'
 import HeroSection from '@/components/landing/HeroSection.vue'
 import MoodletsSection from '@/components/landing/MoodletsSection.vue'
 import LiveDemoSection from '@/components/landing/LiveDemoSection.vue'
+import FounderSection from '@/components/landing/FounderSection.vue'
 import PricingSection from '@/components/landing/PricingSection.vue'
 import FaqSection from '@/components/landing/FaqSection.vue'
 import LandingFooter from '@/components/landing/LandingFooter.vue'
@@ -15,6 +16,7 @@ import LandingFooter from '@/components/landing/LandingFooter.vue'
       <HeroSection />
       <MoodletsSection />
       <LiveDemoSection />
+      <FounderSection />
       <PricingSection />
       <FaqSection />
     </main>
