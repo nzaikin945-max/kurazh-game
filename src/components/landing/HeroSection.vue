@@ -45,7 +45,7 @@ function currentStage(): StageId {
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
         <!-- Left Clean Copy (NO eyebrow badge above H1!) -->
-        <div class="lg:col-span-6">
+        <div class="min-w-0 lg:col-span-6">
           <h1 class="text-[36px] font-bold leading-[1.08] tracking-tight text-sims-ink sm:text-[48px] lg:text-[54px]">
             Игра для свидания, где растут
             <span class="text-sims-green">улыбки и симпатия</span>
@@ -77,7 +77,7 @@ function currentStage(): StageId {
         </div>
 
         <!-- Right Interactive 3D Crystal + Live Bar + One Action Card -->
-        <div class="lg:col-span-6">
+        <div class="min-w-0 lg:col-span-6">
           <div class="rounded-[28px] border border-sims-line bg-sims-white p-4 shadow-sims sm:p-6">
             <SimsCrystal3D :pulse-key="pulseKey" />
 

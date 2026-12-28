@@ -25,6 +25,7 @@ let camera: THREE.PerspectiveCamera | null = null
 let pmrem: THREE.PMREMGenerator | null = null
 let envRT: THREE.WebGLRenderTarget | null = null
 let shadowTex: THREE.CanvasTexture | null = null
+let shadowMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null
 let clonedRoot: THREE.Object3D | null = null
 let rafId = 0
 let resizeObserver: ResizeObserver | null = null
@@ -111,7 +112,10 @@ onMounted(async () => {
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2))
-    renderer.setSize(initW, initH)
+    renderer.setSize(initW, initH, false)
+    renderer.domElement.style.width = '100%'
+    renderer.domElement.style.height = '100%'
+    renderer.domElement.style.display = 'block'
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.08
     renderer.domElement.setAttribute('aria-hidden', 'true')
@@ -136,13 +140,13 @@ onMounted(async () => {
   scene.add(hemi, key, rim)
 
   shadowTex = makeContactShadow()
-  const shadow = new THREE.Mesh(
+  shadowMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(4.2, 1.4),
     new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
   )
-  shadow.position.set(0, -1.78, 0)
-  shadow.rotation.x = -Math.PI * 0.48
-  scene.add(shadow)
+  shadowMesh.position.set(0, -1.78, 0)
+  shadowMesh.rotation.x = -Math.PI * 0.48
+  scene.add(shadowMesh)
 
   const root = new THREE.Group()
   scene.add(root)
@@ -191,9 +195,9 @@ onMounted(async () => {
 
   resizeObserver = new ResizeObserver(() => {
     if (!renderer || !camera || !el) return
-    const w = Math.max(140, el.clientWidth)
-    const h = Math.max(140, el.clientHeight)
-    renderer.setSize(w, h)
+    const w = Math.max(140, Math.round(el.clientWidth))
+    const h = Math.max(140, Math.round(el.clientHeight))
+    renderer.setSize(w, h, false)
     syncCamera(w, h)
   })
   resizeObserver.observe(el)
@@ -240,6 +244,8 @@ onUnmounted(() => {
   disposed = true
   window.cancelAnimationFrame(rafId)
   resizeObserver?.disconnect()
+  shadowMesh?.geometry.dispose()
+  shadowMesh?.material.dispose()
   shadowTex?.dispose()
   clonedRoot?.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
@@ -260,7 +266,7 @@ onUnmounted(() => {
 <template>
   <div
     ref="containerRef"
-    class="relative h-[260px] w-full touch-none select-none sm:h-[310px]"
+    class="relative h-[260px] w-full overflow-hidden touch-none select-none sm:h-[310px]"
     :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"

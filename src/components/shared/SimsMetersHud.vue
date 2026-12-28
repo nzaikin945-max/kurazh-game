@@ -28,7 +28,8 @@ const scaleX = computed(() => pct.value / 100)
     :class="compact ? 'px-3 py-2' : 'p-4'"
   >
     <div
-      class="pointer-events-none absolute -top-2 right-3 z-20 flex flex-col items-end gap-1"
+      class="pointer-events-none absolute right-3 z-20 flex flex-col items-end gap-1"
+      :class="compact ? 'top-full mt-1.5' : '-top-2'"
       aria-live="polite"
     >
       <span

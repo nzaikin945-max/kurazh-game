@@ -73,7 +73,7 @@ const sectionStyle = computed(() => {
 
 const sliderTrackBg = computed(() => {
   const pct = (((smoothLevel.value - 1) / 4) * 100).toFixed(2)
-  return `linear-gradient(90deg, #16A34A 0%, #16A34A ${pct}%, #D8EAE0 ${pct}%)`
+  return `linear-gradient(90deg, #15803D 0%, #15803D ${pct}%, #D8EAE0 ${pct}%)`
 })
 
 onUnmounted(() => {
@@ -87,7 +87,7 @@ onUnmounted(() => {
     <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
         <!-- Left Slider + Locked-Height Stage Heading -->
-        <div class="lg:col-span-5">
+        <div class="lg:col-span-6">
           <div class="flex items-center justify-between gap-4">
             <div class="grid min-w-0 flex-1">
               <div
@@ -124,7 +124,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Smooth Continuous Slider ("крутилка") -->
-          <div class="mt-7 max-w-lg">
+          <div class="mt-7 w-full">
             <input
               :value="sliderRaw"
               type="range"
@@ -156,7 +156,7 @@ onUnmounted(() => {
                 >
                   {{ s.code }}
                 </span>
-                <span class="mt-0.5 w-full truncate text-[11px] font-semibold sm:text-xs">
+                <span class="mt-0.5 w-full truncate text-[10px] font-semibold sm:text-[11px]">
                   {{ s.title }}
                 </span>
               </button>
@@ -165,7 +165,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Right Desktop 3D Sculpture + Height-Locked Sample Card -->
-        <div class="flex flex-col items-center justify-center gap-5 lg:col-span-7 lg:flex-row lg:items-center lg:justify-end lg:gap-7">
+        <div class="flex flex-col items-center justify-center gap-5 lg:col-span-6 lg:flex-row lg:items-center lg:justify-end lg:gap-6">
           <div class="hidden shrink-0 place-items-center lg:grid lg:h-56 lg:w-56">
             <img
               v-for="s in STAGES"
